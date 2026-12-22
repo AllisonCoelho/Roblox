@@ -233,16 +233,17 @@ def casco_virado(pecas, brilho, luzes):
     cs = Casco(40, 18, 13)
     ext, inte, adr = pecas["Casco"], pecas["Interior"], pecas["Aderecos"]
     ESP = 0.45
+    FRESTA = 0.012  # em radianos (~0,1 stud): 0 fecha as frestas
     T_MAX = 0.975
     # --- tábuas do costado (fiadas), com emendas e remendos
     K = 10
     for k in range(K):
-        # fiadas sobrepostas (casco trincado): sem fresta, e a borda de cada tábua aparece
-        a0, a1 = k / K * math.pi - 0.02, (k + 1) / K * math.pi + 0.02
-        sobe = 0.12 if k % 2 else 0.0
+        # frestas de propósito (pedido do dono): o sol e a lua passam entre as tábuas
+        a0, a1 = k / K * math.pi + FRESTA, (k + 1) / K * math.pi - FRESTA
+        sobe = 0.0
         cortes = [0.0] + sorted(rng.uniform(0.15, 0.85) for _ in range(rng.randint(1, 2))) + [T_MAX]
         for s in range(len(cortes) - 1):
-            t0, t1 = cortes[s] + (0.001 if s else 0), cortes[s + 1] - (0.001 if s < len(cortes) - 2 else 0)
+            t0, t1 = cortes[s] + (0.003 if s else 0), cortes[s + 1] - (0.003 if s < len(cortes) - 2 else 0)
             ts = [t0 + (t1 - t0) * i / 16 for i in range(17)]
             cor = rng.choice([MAD, MAD, MAD_V, MAD_V, tom(MAD, 0.8)])
             if rng.random() < 0.12:
@@ -517,7 +518,7 @@ def casa_da_popa(pecas, brilho, luzes):
     linhas = [i * 1.25 for i in range(11)] + [ZD + 0.2]
     for lado in (-1, 1):
         for k in range(len(linhas) - 1):
-            z0, z1 = linhas[k] + 0.04, linhas[k + 1] - 0.04
+            z0, z1 = linhas[k] + 0.06, linhas[k + 1] - 0.06  # frestas de ~0,12 stud
             cortes = [0.3] + sorted(rng.uniform(6, LP - 6) for _ in range(rng.randint(0, 2))) + [LP - 0.3]
             for s in range(len(cortes) - 1):
                 xs = [cortes[s] + 0.08 + (cortes[s + 1] - cortes[s] - 0.16) * i / 10 for i in range(11)]

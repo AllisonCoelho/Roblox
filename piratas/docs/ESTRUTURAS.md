@@ -36,6 +36,11 @@ para caprichar no detalhe, aprovar pela ficha e depois só posicionar no mapa.
 - **Colisão no Roblox:** as MeshParts ficam com `CanCollide = false`. Quem colide são Parts
   invisíveis simples (piso, paredes, degraus), que são mais leves e não prendem o jogador. Na
   hora de montar no Studio, a ficha diz onde ficam.
+- **Frestas entre as tábuas são de propósito** (decisão do dono): o sol e a lua entram em
+  faixas de luz. No script, a regulagem é `FRESTA` (≈ 0,1 stud; 0 fecha). No Roblox, isso
+  funciona com `Lighting.Technology = Future`, que já é o do projeto, e com as MeshParts
+  fazendo sombra (`CastShadow = true`). A colisão invisível não deixa ninguém passar pela
+  fresta.
 - Casas sem interior ficam como **trancadas** (porta fechada com cadeado). São exceção.
 
 ## Estruturas feitas
