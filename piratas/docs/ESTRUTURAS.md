@@ -62,17 +62,27 @@ depois `python3 piratas/docs/mockups/fonte/fichas.py`.
 ## Marcos do mapa (refazer à parte, com história)
 
 Os marcos do mapa hoje são rascunhos montados direto em `gerar_sucata.py`. Cada um vai ser
-refeito em `assets/blender/estruturas_marcos.py` e só depois volta para o mapa.
+refeito em `assets/blender/estruturas_marcos.py` (lote 1) ou num arquivo próprio
+`assets/blender/lote2_<nome>.py` (lote 2) e só depois volta para o mapa.
+
+**Nível de detalhe a partir do lote 2** (pedido do dono: "deixe mais detalhado"): as formas saem
+de `assets/blender/detalhes.py` (tábua com ponta quebrada e prego, corda, corrente, pano rasgado,
+rocha com linha d'água, peixe, barril, canhão, letreiro que dá para ler...). O casco de navio está em
+`lote2_base.py`. Gerar: `<python com bpy> piratas/assets/blender/estruturas_lote2.py [--so=costelas]`.
+Para conferir rápido enquanto modela: `--rapido --vistas=frente`.
+
+As malhas `Areia`, `Terreno` e `Fundo` são só o chão de apresentação: no mapa, quem manda é o
+terreno da ilha. `Agua` e `Previa*` nem vão no FBX.
 
 | Marco | Região | História (resumo) | Situação |
 |---|---|---|---|
-| **Farol da Vela Acesa** | Espinhaço | O faroleiro subiu numa noite de tempestade e nunca desceu, mas a luz continua acesa | **lote 1 · fichas prontas, aguardando aprovação** |
-| **Cume do Espinhaço** | Espinhaço | A montanha é a espinha de uma criatura do Fundo que caiu na Grande Quebra; mineiros raspam os ossos | **lote 1 · fichas prontas, aguardando aprovação** |
-| **Lagoa dos Afogados** | Mata | Uma vila afundou quando a água subiu; os teimosos moram em palafitas em cima dos próprios telhados | **lote 1 · fichas prontas, aguardando aprovação** |
-| Costelas do Gigante (navio-baleia) + mastro cravado | Praia | — | lote 2 |
-| Naufrágio partido em dois | Costa NO | — | lote 2 |
-| Acampamento de pescadores + barcos | Costa O | — | lote 2 |
-| Bateria de canhões | Costa L | — | lote 2 |
+| **Farol da Vela Acesa** | Espinhaço | O faroleiro subiu numa noite de tempestade e nunca desceu, mas a luz continua acesa | lote 1 · **aprovado** |
+| **Cume do Espinhaço** | Espinhaço | A montanha é a espinha de uma criatura do Fundo que caiu na Grande Quebra; mineiros raspam os ossos | lote 1 · **aprovado** |
+| **Lagoa dos Afogados** | Mata | Uma vila afundou quando a água subiu; os teimosos moram em palafitas em cima dos próprios telhados | lote 1 · **aprovado** |
+| **Costelas do Gigante** (o baleeiro Baleia-Mãe) + mastro cravado | Praia | O Porto foi feito com as tábuas dela; quem sobrevive prega o nome no pé do mastro | **lote 2 · fichas prontas, aguardando aprovação** |
+| **Naufrágio da Rainha das Marés** | Costa NO | O galeão não pagou o pedágio do Cobrador e foi partido em dois; o mastro caído virou ponte | **lote 2 · fichas prontas, aguardando aprovação** |
+| **Acampamento da família Anzol** + Rede do Céu | Costa O | Eles pescam o que cai do mar de cima e anotam tudo no quadro da cabana | **lote 2 · fichas prontas, aguardando aprovação** |
+| **Bateria do Leste** | Costa L | Alguém virou um canhão contra o Elevador do Cobrador e atirou; o forte foi largado no mesmo dia | **lote 2 · fichas prontas, aguardando aprovação** |
 | Rei sem Cabeça (estátua) | Cidade Afogada | — | lote 3 |
 | Palácio Caído (de lado, com cúpula) | Cidade Afogada | — | lote 3 |
 | Arcos e colunas afogadas | Cidade Afogada | — | lote 3 |

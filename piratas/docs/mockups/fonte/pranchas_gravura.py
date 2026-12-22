@@ -16,7 +16,8 @@ GRAV = os.path.join(MOCK, "gravura")
 ESTR = os.path.join(MOCK, "estruturas")
 AVISO = "render do Blender — não é print do Roblox"
 FICHAS = json.load(open(os.path.join(ESTR, "fichas.json")))
-ORDEM = ["virado", "popa", "barraco", "farol", "espinhaco", "lagoa"]
+LOTE2 = ["costelas", "naufragio", "acampamento", "bateria"]
+ORDEM = ["virado", "popa", "barraco", "farol", "espinhaco", "lagoa"] + LOTE2
 
 
 def moldura(o, im, x, y, w, h, legenda=None):
@@ -37,8 +38,10 @@ def cabecalho(o, titulo, sub=None):
 
 def prancha(chave):
     titulo = FICHAS.get(chave, {}).get("titulo", chave)
-    vistas = [v for v in ("detalhe", "dentro") if os.path.exists(os.path.join(GRAV, f"{chave}_{v}.jpg"))]
-    W, H = 2000, 170 + 600 + 70 + (440 if vistas else 0) + 40
+    chaves = dict.fromkeys(("detalhe", *FICHAS.get(chave, {}).get("nomes_vistas", {}), "dentro"))
+    vistas = [v for v in chaves if os.path.exists(os.path.join(GRAV, f"{chave}_{v}.jpg"))]
+    alt = 575 if chave in LOTE2 else 400
+    W, H = 2000, 170 + 600 + 70 + (len(vistas) + 1) // 2 * (alt + 65) + 20
     o = Image.new("RGB", (W, H), PAPEL)
     cabecalho(o, titulo, "antes (cor do Blender)  ×  depois (gravura Carta Náutica assada na textura)")
     moldura(o, Image.open(os.path.join(ESTR, f"{chave}_frente.jpg")), 60, 170, 920, 575, "antes")
@@ -47,15 +50,15 @@ def prancha(chave):
     nomes.update(FICHAS.get(chave, {}).get("nomes_vistas", {}))
     nomes = {k: v + " (gravura)" for k, v in nomes.items()}
     for i, v in enumerate(vistas):
-        moldura(o, Image.open(os.path.join(GRAV, f"{chave}_{v}.jpg")), 60 + i * 960, 840, 920, 400, nomes[v])
+        moldura(o, Image.open(os.path.join(GRAV, f"{chave}_{v}.jpg")), 60 + i % 2 * 960, 840 + i // 2 * (alt + 65), 920, alt, nomes[v])
     o.save(os.path.join(GRAV, f"prancha_{chave}.jpg"), quality=88)
     print("prancha:", chave)
 
 
 def prancha_estruturas():
-    W, H = 2000, 170 + 3 * 560 + 40
+    W, H = 2000, 170 + (len(ORDEM) + 1) // 2 * 560 + 40
     o = Image.new("RGB", (W, H), PAPEL)
-    cabecalho(o, "Estruturas com a gravura", "as 3 casas do Porto e os 3 marcos do lote 1")
+    cabecalho(o, "Estruturas com a gravura", "as 3 casas do Porto, os 3 marcos do lote 1 e os 4 do lote 2")
     for i, chave in enumerate(ORDEM):
         x, y = 60 + (i % 2) * 960, 170 + (i // 2) * 560
         moldura(o, Image.open(os.path.join(GRAV, f"{chave}_frente.jpg")), x, y, 920, 480, FICHAS.get(chave, {}).get("titulo", chave))

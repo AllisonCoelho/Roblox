@@ -1,6 +1,6 @@
 """Aplica a gravura (Carta Náutica) em todas as estruturas aprovadas para modelar à parte.
 
-Lê os .blend que estruturas_porto.py e estruturas_marcos.py salvam (estrutura_<chave>.blend),
+Lê os .blend que estruturas_porto.py, estruturas_marcos.py e estruturas_lote2.py salvam (estrutura_<chave>.blend),
 assa em cada malha a textura de papel + aquarela + hachura (o mesmo método de gravura_teste.py),
 faz a casca de contorno a nanquim e exporta para o Roblox.
 
@@ -15,6 +15,7 @@ Os vidros e lampiões (malha Vidros) e a água não levam gravura: no Roblox sã
 import math
 import os
 import sys
+import tempfile
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
@@ -22,6 +23,7 @@ ARGS = list(sys.argv)
 import gravura_teste as gt  # noqa: E402  (zera sys.argv antes de importar gerar_sucata)
 import estruturas_porto as ep  # noqa: E402
 import estruturas_marcos as em  # noqa: E402
+import estruturas_lote2 as l2  # noqa: E402
 
 import bmesh  # noqa: E402
 import bpy  # noqa: E402
@@ -35,9 +37,11 @@ RES = 1024  # o Roblox reduz qualquer textura para no máximo 1024
 # chave -> (função que monta a estrutura, peças padrão, vistas para a prévia)
 ESTRUTURAS = {c: (f, ("Casco", "Conves", "Interior", "Aderecos")) for c, _t, f in ep.CASAS}
 ESTRUTURAS.update({c: (f, None) for c, f in em.MARCOS})
-SEM_GRAVURA = ("Vidros", "Agua", "Boneco")
+ESTRUTURAS.update({c: (f, None) for c, f in l2.LOTE2})
+SEM_GRAVURA = ("Vidros", "Agua", "Boneco", "PreviaFundo", "PreviaFumaca")
+SO_CHAO = ("Areia", "Terreno", "Fundo")  # chão de apresentação: só a pintura (no mapa quem manda é o terreno da ilha)
 SO_DENTRO = ("Interior",)  # peças que só aparecem por dentro: sem esboço (a revelação é de fora)
-GROSSO = ("Rocha", "RochaAlta", "RochaLeste", "Agulha")  # malhas grandes: contorno mais grosso
+GROSSO = ("Rocha", "RochaAlta", "RochaLeste", "Agulha", "Rochedos", "RochedosFora", "Penhasco", "PenhascoNorte")  # malhas grandes: contorno mais grosso
 
 
 def info_de(chave):
@@ -169,7 +173,8 @@ def gravar(chave, amostras, render):
     bpy.ops.wm.open_mainfile(filepath=os.path.join(AQUI, f"estrutura_{chave}.blend"))
     gt.AMOSTRAS = amostras
     c = bpy.context.scene
-    pasta = os.path.join(SAIDA, chave)
+    # no lote 2 as texturas ficam só dentro do FBX (são ~30 por marco; soltas, dobrariam o repositório)
+    pasta = tempfile.mkdtemp(prefix=f"gravura_{chave}_") if chave in l2.NOMES else os.path.join(SAIDA, chave)
     os.makedirs(pasta, exist_ok=True)
     malhas = [o for o in c.objects if o.type == "MESH" and not o.name.endswith(SEM_GRAVURA) and o.name != "Boneco"]
     exportar = []
@@ -193,6 +198,9 @@ def gravar(chave, amostras, render):
         if peca == "Chao":
             continue
         grupo = [obj]
+        if peca in SO_CHAO:
+            exportar.append(obj)
+            continue
         if peca not in SO_DENTRO:
             esb = salvar_jpg(gravura_estrutura(cam, RES, True, passo), os.path.join(pasta, f"{peca}_esboco.jpg"))
             e = bpy.data.objects.new(f"{base}_Esboco", obj.data.copy())
@@ -228,7 +236,7 @@ def gravar(chave, amostras, render):
     info = info_de(chave)
     lentes = info.get("lentes", {})
     os.makedirs(PREVIA, exist_ok=True)
-    for vista in ("frente", "detalhe", "dentro"):
+    for vista in dict.fromkeys(("frente", "detalhe", *(v for v in info.get("nomes_vistas", {}) if v != "corte"), "dentro")):
         if vista not in info["cam"]:
             continue
         de, para = info["cam"][vista]

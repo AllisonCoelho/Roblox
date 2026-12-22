@@ -24,7 +24,7 @@ def fonte(caminho, tam):
 
 
 def ficha(chave, info):
-    vistas = [v for v in ("frente", "tras", "detalhe", "dentro", "corte") if os.path.exists(os.path.join(DIR, f"{chave}_{v}.jpg"))]
+    vistas = [v for v in dict.fromkeys(("frente", "tras", "detalhe", *info.get("nomes_vistas", {}), "dentro", "corte")) if os.path.exists(os.path.join(DIR, f"{chave}_{v}.jpg"))]
     if not vistas:
         print("sem renders:", chave)
         return

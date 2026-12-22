@@ -1,15 +1,15 @@
 # Gravura em todas as estruturas e prévia do mapa
 
 Depois do teste em 4 peças (`GRAVURA_TESTE.md`), a gravura Carta Náutica foi aplicada em todas
-as estruturas feitas à parte: as 3 casas do Porto e os 3 marcos do lote 1. A ilha inteira ganhou
-uma prévia da gravura.
+as estruturas feitas à parte: as 3 casas do Porto, os 3 marcos do lote 1 e os 4 do lote 2. A
+ilha inteira ganhou uma prévia da gravura.
 
 Prévias (render do Blender, **não são prints do Roblox**): `mockups/gravura/`.
 
 ## Estruturas (prontas para o Roblox)
 
-`assets/blender/gravar_estruturas.py` abre os `.blend` salvos por `estruturas_porto.py` e
-`estruturas_marcos.py` e, em cada malha:
+`assets/blender/gravar_estruturas.py` abre os `.blend` salvos por `estruturas_porto.py`,
+`estruturas_marcos.py` e `estruturas_lote2.py` e, em cada malha:
 
 1. desdobra a UV (margem pequena, porque as estruturas têm milhares de ilhas) e mede a
    densidade real em pixels por stud;
@@ -36,7 +36,9 @@ Saída: `assets/roblox/estruturas_gravura/<chave>.fbx`. Cada malha vem como
 `<Estrutura>_<Peça>_Pintado`, `_Esboco` (menos o Interior) e `_Contorno`, com as texturas
 embutidas. Os vidros e lampiões (`_Vidros`) vêm sem gravura (no Roblox: Neon ou Glass). A
 água da lagoa não vai no FBX (vira água do Roblox). As texturas soltas ficam em
-`assets/roblox/estruturas_gravura/<chave>/`.
+`assets/roblox/estruturas_gravura/<chave>/` (só casas e lote 1; no lote 2 elas vão apenas embutidas
+no FBX, para não dobrar o tamanho do repositório). O chão de apresentação do lote 2 (`Areia`,
+`Terreno`, `Fundo`) vem só com a versão pintada.
 
 Para importar, siga o passo a passo do `GRAVURA_TESTE.md` (tag `Gravura` no Model,
 `SmoothPlastic`, cor do contorno 61, 38, 20).

@@ -763,7 +763,7 @@ MARCOS = [("farol", farol), ("espinhaco", cume_espinhaco), ("lagoa", lagoa)]
 
 # ============================================================ cena e saída
 
-def chao_simples(raio, cor):
+def chao_simples(raio, cor, todo=False):
     bm = kit.novo_bm()
     camada = bm.loops.layers.color["Col"]
     n = 40
@@ -776,8 +776,8 @@ def chao_simples(raio, cor):
         for i in range(n):
             f = bm.faces.new((vs[i, j], vs[i + 1, j], vs[i + 1, j + 1], vs[i, j + 1]))
             c = f.calc_center_median()
-            base = cor if math.hypot(c.x, c.y) < raio * 0.45 else gs.GRAMA
-            mist = tuple(base[q] + (gs.GRAMA_CLARA[q] - base[q]) * rng.random() * 0.25 for q in range(3))
+            base = cor if (todo or math.hypot(c.x, c.y) < raio * 0.45) else gs.GRAMA
+            mist = tuple(base[q] + ((gs.GRAMA_CLARA if not todo else tom(cor, 0.9))[q] - base[q]) * rng.random() * 0.25 for q in range(3))
             for lp in f.loops:
                 lp[camada] = (*mist, 1)
     return bm
@@ -833,38 +833,45 @@ def main():
         print(chave, "triângulos:", tris, flush=True)
         bpy.ops.object.select_all(action="DESELECT")
         for nome, ob in objs.items():
-            if nome != "Agua":  # a água vira Terrain/Part no Roblox
+            if nome != "Agua" and not nome.startswith("Previa"):  # a água vira Terrain/Part no Roblox; Previa* é só cenário
                 ob.select_set(True)
         bpy.ops.export_scene.fbx(filepath=os.path.join(ep.DIR_FBX, f"{chave}.fbx"), use_selection=True, apply_unit_scale=True,
                                  axis_forward="-Z", axis_up="Y", mesh_smooth_type="FACE", colors_type="SRGB")
         if render:
             if info.get("chao"):
                 cfg = info["chao"]
-                ob = kit.registrar("Chao", chao_simples(cfg["raio"], cfg["cor"]), mat)
+                ob = kit.registrar("Chao", chao_simples(cfg["raio"], cfg["cor"], cfg.get("todo", False)), mat)
                 bpy.context.scene.collection.objects.link(ob)
             bb = kit.novo_bm()
             alvo = Vector(info["cam"]["frente"][1])
-            ep.boneco(bb, (alvo.x - 14, alvo.y - 14, 0.0) if chave != "lagoa" else (-LAGOA_BONECO[0], LAGOA_BONECO[1], 2.0), giro=30)
+            pos_b = info.get("boneco") or ((alvo.x - 14, alvo.y - 14, 0.0) if chave != "lagoa" else (-LAGOA_BONECO[0], LAGOA_BONECO[1], 2.0))
+            ep.boneco(bb, pos_b, giro=30)
             ob = kit.registrar("Boneco", bb, mat)
             bpy.context.scene.collection.objects.link(ob)
             c, cam = ep.cena(luzes)
             c.cycles.samples = 40
+            res = (1600, 1000)
+            if "--rapido" in sys.argv:  # conferência durante a modelagem
+                c.cycles.samples, res = 10, (960, 600)
             lentes = info.get("lentes", {})
+            vistas = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--vistas=")), None)
             for vista, (de, para) in info["cam"].items():
+                if vistas and vista not in vistas:
+                    continue
                 if vista == "corte" and info.get("corte"):
                     continue
                 if vista == "dentro":
                     c.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.55
                 if vista == "corte" and info.get("debaixo"):
                     objs["Agua"].hide_render = True
-                ep.foto(c, cam, os.path.join(ep.DIR_RENDER, f"{chave}_{vista}.jpg"), de, para, lente=lentes.get(vista, 32))
+                ep.foto(c, cam, os.path.join(ep.DIR_RENDER, f"{chave}_{vista}.jpg"), de, para, lente=lentes.get(vista, 32), res=res)
                 c.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.9
                 if "Agua" in objs:
                     objs["Agua"].hide_render = False
             if info.get("corte"):
                 cubo, mods = ep.cortar([o for n_, o in objs.items() if n_ not in ("Interior", "Agua")], info["corte"])
                 de, para = info["cam"]["corte"]
-                ep.foto(c, cam, os.path.join(ep.DIR_RENDER, f"{chave}_corte.jpg"), de, para, lente=lentes.get("corte", 30))
+                ep.foto(c, cam, os.path.join(ep.DIR_RENDER, f"{chave}_corte.jpg"), de, para, lente=lentes.get("corte", 30), res=res)
                 for o, md in mods:
                     o.modifiers.remove(md)
                 bpy.data.objects.remove(cubo, do_unlink=True)
