@@ -12,6 +12,13 @@ despeja água no de baixo em cascatas gigantes. Dá para subir por elas e cair d
   `112360499723635` e não toca nesta pasta. O jogo novo só ganha publicação automática quando o
   dono criar a experiência nova no Creator Hub e autorizar um workflow próprio.
 - Nada de frutas, combate ou loja por enquanto: primeiro o mapa.
+- **Estruturas sempre à parte** (pedido do dono): toda construção (casa, loja, farol, ponte,
+  navio...) é modelada sozinha em `assets/blender/estruturas_*.py`, com detalhe, e
+  renderizada em fichas para aprovação. Só depois de aprovada ela entra no mapa. Ver
+  `docs/ESTRUTURAS.md`.
+- **A maioria das casas tem interior explorável**: porta livre de pelo menos 4 × 7 studs,
+  piso, móveis e luz. A ficha mostra a vista de dentro e uma vista em corte. As casas fechadas
+  são exceção e ficam marcadas como "trancadas".
 
 ## Lore (resumo)
 

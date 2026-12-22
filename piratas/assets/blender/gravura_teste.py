@@ -334,38 +334,43 @@ def previa(objs, nome, alvo, dist):
     bpy.data.objects.remove(cam, do_unlink=True)
 
 
-limpar_cena()
-# luz para assar a sombra (o mesmo sol das prévias do mapa) e um céu fraco para a luz indireta
-_sol = bpy.data.objects.new("SolAssar", bpy.data.lights.new("SolAssar", "SUN"))
-_sol.data.energy = 3.0
-_sol.rotation_euler = (math.radians(48), math.radians(8), math.radians(210))
-bpy.context.scene.collection.objects.link(_sol)
-_ceu = bpy.data.worlds.new("CeuAssar")
-_ceu.use_nodes = True
-_ceu.node_tree.nodes["Background"].inputs["Strength"].default_value = 1.0
-bpy.context.scene.world = _ceu
-for chave, nome, fazer, res in PECAS:
-    obj = objeto_de(fazer(), nome + "_Pintado")
-    desdobrar(obj)
-    cam = assar(obj, res)
-    pint = salvar_png(gravura(cam, res), os.path.join(SAIDA, f"{chave}_pintado.png"))
-    esb = salvar_png(gravura(cam, res, esboco=True), os.path.join(SAIDA, f"{chave}_esboco.png"))
-    obj.data.materials.clear()
-    obj.data.materials.append(material_final(nome + "_Pintado", pint))
-    esboco = bpy.data.objects.new(nome + "_Esboco", obj.data.copy())
-    esboco.data.materials.clear()
-    esboco.data.materials.append(material_final(nome + "_Esboco", esb))
-    bpy.context.scene.collection.objects.link(esboco)
-    cont = contorno(obj, nome + "_Contorno", 0.35 if chave != "chao" else 0.05)
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in (obj, esboco, cont):
-        o.select_set(True)
-    bpy.ops.export_scene.fbx(filepath=os.path.join(SAIDA, f"{chave}.fbx"), use_selection=True, path_mode="COPY",
-                             embed_textures=True, apply_unit_scale=True, axis_forward="-Z", axis_up="Y", mesh_smooth_type="FACE")
-    alvo = (0, 0, 8 if chave in ("casa", "rocha") else (35 if chave == "arvore" else 0))
-    dist = {"casa": 55, "arvore": 85, "rocha": 32, "chao": 60}[chave]
-    previa([obj, cont], f"{chave}_pintado.jpg", alvo, dist)
-    previa([esboco], f"{chave}_esboco.jpg", alvo, dist)
-    print("peça pronta:", chave, flush=True)
-    for o in (obj, esboco, cont):
-        o.hide_render = True
+def main():
+    limpar_cena()
+    # luz para assar a sombra (o mesmo sol das prévias do mapa) e um céu fraco para a luz indireta
+    _sol = bpy.data.objects.new("SolAssar", bpy.data.lights.new("SolAssar", "SUN"))
+    _sol.data.energy = 3.0
+    _sol.rotation_euler = (math.radians(48), math.radians(8), math.radians(210))
+    bpy.context.scene.collection.objects.link(_sol)
+    _ceu = bpy.data.worlds.new("CeuAssar")
+    _ceu.use_nodes = True
+    _ceu.node_tree.nodes["Background"].inputs["Strength"].default_value = 1.0
+    bpy.context.scene.world = _ceu
+    for chave, nome, fazer, res in PECAS:
+        obj = objeto_de(fazer(), nome + "_Pintado")
+        desdobrar(obj)
+        cam = assar(obj, res)
+        pint = salvar_png(gravura(cam, res), os.path.join(SAIDA, f"{chave}_pintado.png"))
+        esb = salvar_png(gravura(cam, res, esboco=True), os.path.join(SAIDA, f"{chave}_esboco.png"))
+        obj.data.materials.clear()
+        obj.data.materials.append(material_final(nome + "_Pintado", pint))
+        esboco = bpy.data.objects.new(nome + "_Esboco", obj.data.copy())
+        esboco.data.materials.clear()
+        esboco.data.materials.append(material_final(nome + "_Esboco", esb))
+        bpy.context.scene.collection.objects.link(esboco)
+        cont = contorno(obj, nome + "_Contorno", 0.35 if chave != "chao" else 0.05)
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in (obj, esboco, cont):
+            o.select_set(True)
+        bpy.ops.export_scene.fbx(filepath=os.path.join(SAIDA, f"{chave}.fbx"), use_selection=True, path_mode="COPY",
+                                 embed_textures=True, apply_unit_scale=True, axis_forward="-Z", axis_up="Y", mesh_smooth_type="FACE")
+        alvo = (0, 0, 8 if chave in ("casa", "rocha") else (35 if chave == "arvore" else 0))
+        dist = {"casa": 55, "arvore": 85, "rocha": 32, "chao": 60}[chave]
+        previa([obj, cont], f"{chave}_pintado.jpg", alvo, dist)
+        previa([esboco], f"{chave}_esboco.jpg", alvo, dist)
+        print("peça pronta:", chave, flush=True)
+        for o in (obj, esboco, cont):
+            o.hide_render = True
+
+
+if __name__ == "__main__":
+    main()

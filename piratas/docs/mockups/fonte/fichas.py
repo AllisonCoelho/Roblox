@@ -1,0 +1,72 @@
+"""Monta as fichas das estruturas (docs/mockups/estruturas/ficha_<casa>.jpg) a partir dos renders.
+
+Uso: python3 piratas/docs/mockups/fonte/fichas.py
+"""
+import json
+import os
+
+from PIL import Image, ImageDraw, ImageFont
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+DIR = os.path.join(os.path.dirname(AQUI), "estruturas")
+FONTE = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
+FONTE_T = "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
+PAPEL = (237, 222, 186)
+TINTA = (62, 39, 20)
+VERMELHO = (150, 45, 35)
+
+
+def fonte(caminho, tam):
+    try:
+        return ImageFont.truetype(caminho, tam)
+    except OSError:
+        return ImageFont.load_default()
+
+
+def ficha(chave, info):
+    vistas = [v for v in ("frente", "tras", "detalhe", "dentro", "corte") if os.path.exists(os.path.join(DIR, f"{chave}_{v}.jpg"))]
+    W = 2000
+    grande = Image.open(os.path.join(DIR, f"{chave}_{vistas[0]}.jpg")).resize((1300, 812))
+    peq = [Image.open(os.path.join(DIR, f"{chave}_{v}.jpg")).resize((640, 400)) for v in vistas[1:]]
+    linhas = (len(peq) + 2) // 3
+    H = 140 + 812 + 40 + linhas * 450 + 40
+    o = Image.new("RGB", (W, H), PAPEL)
+    d = ImageDraw.Draw(o)
+    d.text((60, 40), info["titulo"], font=fonte(FONTE, 64), fill=TINTA)
+    d.text((W - 60, 66), "render do Blender — não é print do Roblox", font=fonte(FONTE_T, 26), fill=VERMELHO, anchor="ra")
+    o.paste(grande, (60, 140))
+    d.rectangle((58, 138, 1362, 954), outline=TINTA, width=3)
+    x, y = 1400, 160
+    texto = [("Medidas", info["medidas"]), ("Porta", info["porta"]), ("Interior", info["interior"]), ("Triângulos", "")]
+    for rot, val in texto:
+        d.text((x, y), rot, font=fonte(FONTE, 30), fill=VERMELHO)
+        y += 42
+        palavras, linha = val.split(), ""
+        for p in palavras:
+            if d.textlength(linha + " " + p, font=fonte(FONTE_T, 26)) > 540:
+                d.text((x, y), linha.strip(), font=fonte(FONTE_T, 26), fill=TINTA)
+                y += 34
+                linha = ""
+            linha += " " + p
+        if linha.strip():
+            d.text((x, y), linha.strip(), font=fonte(FONTE_T, 26), fill=TINTA)
+            y += 34
+        y += 18
+    for nome, n in info["tris"].items():
+        limite = " (acima de 20 mil!)" if n > 20000 else ""
+        d.text((x, y), f"{nome}: {n:,}".replace(",", ".") + limite, font=fonte(FONTE_T, 26), fill=TINTA)
+        y += 34
+    for i, (im, v) in enumerate(zip(peq, vistas[1:])):
+        px, py = 60 + (i % 3) * 640 + (i % 3) * 20, 140 + 812 + 40 + (i // 3) * 450
+        o.paste(im, (px, py))
+        d.rectangle((px - 2, py - 2, px + 642, py + 402), outline=TINTA, width=2)
+        d.text((px, py + 410), {"tras": "de trás", "detalhe": "detalhe", "dentro": "por dentro (da porta)", "corte": "em corte"}[v],
+               font=fonte(FONTE_T, 26), fill=TINTA)
+    o.save(os.path.join(DIR, f"ficha_{chave}.jpg"), quality=88)
+    print("ficha:", chave)
+
+
+if __name__ == "__main__":
+    fichas = json.load(open(os.path.join(DIR, "fichas.json")))
+    for chave, info in fichas.items():
+        ficha(chave, info)
