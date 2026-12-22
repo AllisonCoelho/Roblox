@@ -24,7 +24,8 @@ não consegue nadar.
 
 | Etapa | Situação |
 |---|---|
-| 0. Mockups do mapa (vista de cima, corte lateral, conceito das regiões) | feito · **aguardando aprovação** |
+| 0. Mockups do mapa (vista de cima, corte lateral, conceito das regiões) | feito |
+| 0b. Ilha Sucata modelada no Blender com o kit do Nexo (low-poly trabalhado) + renders | feito · **aguardando aprovação** |
 | 1. Projeto Rojo próprio + terreno em blocos de Sucata (tamanho e tempo de caminhada) | não começou |
 | 2. Regiões, uma por vez: Porto → Praia → Mata → Cidade → Espinhaço → Pé da Cascata | não começou |
 | 3. Desempenho: StreamingEnabled, peças reutilizáveis, teste no celular | não começou |
@@ -38,6 +39,18 @@ não consegue nadar.
 - `docs/mockups/3_regioes.png` — conceito de cada região: cores, pontos de referência e clima.
 - Fontes editáveis em `docs/mockups/fonte/`. As medidas ficam em `fonte/layout.js` e vão
   virar os dados do terreno.
+
+## Ilha no Blender (etapa 0b)
+
+- Gerador: `assets/blender/gerar_sucata.py` (usa o mesmo kit do Nexo do Despertar:
+  `assets/nexo/source/generate_nexo.py`). Saída: `assets/blender/sucata.blend` e os renders em
+  `docs/mockups/blender/` (não são prints do Roblox).
+- Relevo contínuo low-poly (sem blocos), cores pintadas por vértice, platôs com borda íngreme,
+  falésias no nordeste e no oeste, rio sinuoso com pontes, praia em anel.
+- Pesquisa aplicada (ver `docs/MAPA.md`): pontos de interesse a cada 20–30 s, marcos visíveis,
+  camada de jogo no padrão Blox Fruits / Vox Seas (hub, faixas de nível, NPC de missão,
+  acampamentos, chefes) e um kit de peças por bioma.
+- Folha de comparação: `docs/mockups/4_comparacao_blox_vox.png`.
 
 ## Medidas propostas da ilha Sucata
 
