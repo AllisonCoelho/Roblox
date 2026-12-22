@@ -47,6 +47,9 @@ PAL = np.array(list(PALETA.values()))
 REF = np.array([gs.GRAMA_MATA, gs.MADEIRA, gs.MADEIRA_CLARA, gs.ROCHA, gs.AREIA, gs.FERRO, gs.TERRA, (0.36, 0.26, 0.18)])
 
 
+AMOSTRAS = 24  # amostras do bake de luz e de AO
+
+
 def limpar_cena():
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
@@ -154,7 +157,7 @@ def material_assar(nome, imagem, modo):
         g = nt.nodes.new("ShaderNodeNewGeometry")
         v = nt.nodes.new("ShaderNodeVectorMath")
         v.operation = "MULTIPLY_ADD"
-        v.inputs[1].default_value = (1 / 200, 1 / 200, 1 / 200)
+        v.inputs[1].default_value = (1 / 800, 1 / 800, 1 / 800)
         v.inputs[2].default_value = (0.5, 0.5, 0.5)
         nt.links.new(g.outputs["Position"], v.inputs[0])
         em = nt.nodes.new("ShaderNodeEmission")
@@ -173,9 +176,9 @@ def assar(obj, res):
     c = bpy.context.scene
     c.render.engine = "CYCLES"
     c.cycles.device = "CPU"
-    c.render.bake.margin = 6
+    c.render.bake.margin = 3
     camadas = {}
-    for modo, tipo, amostras in (("cor", "EMIT", 1), ("posicao", "EMIT", 1), ("luz", "DIFFUSE", 24), ("ao", "AO", 24)):
+    for modo, tipo, amostras in (("cor", "EMIT", 1), ("posicao", "EMIT", 1), ("luz", "DIFFUSE", AMOSTRAS), ("ao", "AO", AMOSTRAS)):
         img = bpy.data.images.new(f"{obj.name}_{modo}", res, res, alpha=True, float_buffer=True)
         img.pixels = np.zeros(res * res * 4, np.float32)  # alfa 0 onde a UV não cobre
         obj.data.materials.clear()
@@ -205,10 +208,10 @@ def ruido_uv(res, escala, sem):
     return lin[:, i0] * (1 - g) + lin[:, i0 + 1] * g
 
 
-def gravura(cam, res, esboco=False):
+def gravura(cam, res, esboco=False, passo=0.9):
     lin = np.clip(cam["cor"], 0, 1)
     cor = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - 0.055)  # assado em linear -> sRGB
-    pos, luz, ao = (cam["posicao"] - 0.5) * 200, cam["luz"].mean(-1), cam["ao"].mean(-1)
+    pos, luz, ao = (cam["posicao"] - 0.5) * 800, cam["luz"].mean(-1), cam["ao"].mean(-1)
     papel = PAPEL * (0.93 + 0.08 * ruido_uv(res, 4, 1) + 0.04 * ruido_uv(res, 64, 2))[..., None]
     # aquarela: tom da paleta mais próximo da cor do vértice
     idx = np.argmin(((cor[..., None, :] - REF[None, None]) ** 2).sum(-1), -1)
@@ -219,7 +222,7 @@ def gravura(cam, res, esboco=False):
     # tom de sombra -> hachura pela posição no mundo (passo de ~0.9 stud); face no sol fica limpa
     luzn = np.clip(luz / max(np.percentile(luz[cam["cobre"]], 95), 1e-3), 0, 1)
     tom = np.clip((1 - luzn) * 0.65 + (1 - ao) * 0.45, 0, 1)
-    k = 2 * math.pi / 0.9
+    k = 2 * math.pi / passo
     l1 = np.sin((pos[..., 0] + pos[..., 1] + pos[..., 2] * 0.6) * k * 0.707)
     l2 = np.sin((pos[..., 0] - pos[..., 1] + pos[..., 2] * 0.6) * k * 0.707)
     l3 = np.sin(pos[..., 2] * k)

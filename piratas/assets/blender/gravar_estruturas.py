@@ -1,0 +1,255 @@
+"""Aplica a gravura (Carta Náutica) em todas as estruturas aprovadas para modelar à parte.
+
+Lê os .blend que estruturas_porto.py e estruturas_marcos.py salvam (estrutura_<chave>.blend),
+assa em cada malha a textura de papel + aquarela + hachura (o mesmo método de gravura_teste.py),
+faz a casca de contorno a nanquim e exporta para o Roblox.
+
+Uso:  <python com bpy> gravar_estruturas.py [--so=virado,farol,...] [--amostras=16] [--sem-render]
+
+Saída:
+  assets/roblox/estruturas_gravura/<chave>.fbx       malhas <Peca>_Pintado, <Peca>_Esboco (só as de fora)
+                                                     e <Peca>_Contorno, com as texturas embutidas
+  docs/mockups/gravura/<chave>_<vista>.jpg            prévias com a luz do Roblox (render do Blender)
+Os vidros e lampiões (malha Vidros) e a água não levam gravura: no Roblox são Neon / Glass / água.
+"""
+import math
+import os
+import sys
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
+ARGS = list(sys.argv)
+import gravura_teste as gt  # noqa: E402  (zera sys.argv antes de importar gerar_sucata)
+import estruturas_porto as ep  # noqa: E402
+import estruturas_marcos as em  # noqa: E402
+
+import bmesh  # noqa: E402
+import bpy  # noqa: E402
+import numpy as np  # noqa: E402
+
+RAIZ = gt.RAIZ
+SAIDA = os.path.join(RAIZ, "assets", "roblox", "estruturas_gravura")
+PREVIA = os.path.join(RAIZ, "docs", "mockups", "gravura")
+RES = 1024  # o Roblox reduz qualquer textura para no máximo 1024
+
+# chave -> (função que monta a estrutura, peças padrão, vistas para a prévia)
+ESTRUTURAS = {c: (f, ("Casco", "Conves", "Interior", "Aderecos")) for c, _t, f in ep.CASAS}
+ESTRUTURAS.update({c: (f, None) for c, f in em.MARCOS})
+SEM_GRAVURA = ("Vidros", "Agua", "Boneco")
+SO_DENTRO = ("Interior",)  # peças que só aparecem por dentro: sem esboço (a revelação é de fora)
+GROSSO = ("Rocha", "RochaAlta", "RochaLeste", "Agulha")  # malhas grandes: contorno mais grosso
+
+
+def info_de(chave):
+    """Remonta a estrutura só em bmesh (rápido) para pegar câmeras e lentes."""
+    fazer, nomes = ESTRUTURAS[chave]
+
+    class Pecas(dict):
+        def __missing__(self, k):
+            self[k] = em.kit.novo_bm()
+            return self[k]
+
+    pecas = Pecas({n: em.kit.novo_bm() for n in nomes}) if nomes else Pecas()
+    brilho = em.kit.novo_bm()
+    info = fazer(pecas, brilho, [])
+    for bm in list(pecas.values()) + [brilho]:
+        bm.free()
+    return info
+
+
+def area(obj):
+    return sum(p.area for p in obj.data.polygons)
+
+
+def desdobrar(obj):
+    """UV com margem pequena (as estruturas têm milhares de ilhas) e a densidade real em pixels por stud."""
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0015, area_weight=1.0)
+    bpy.ops.uv.pack_islands(rotate=True, margin=0.0015)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    uv = bm.loops.layers.uv.active
+    a_uv = a_3d = 0.0
+    for f in bm.faces:
+        a_3d += f.calc_area()
+        p = [l[uv].uv for l in f.loops]
+        a_uv += abs(sum(p[i].x * p[i - 1].y - p[i - 1].x * p[i].y for i in range(len(p)))) / 2
+    bm.free()
+    return a_3d, RES * math.sqrt(a_uv / max(a_3d, 1e-6))
+
+
+def triangular(obj):
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
+def aguada_livre(cam):
+    """Aquarela a partir da própria cor do vértice (as estruturas têm cores que a paleta do teste não tem)."""
+    lin = np.clip(cam["cor"], 0, 1)
+    cor = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - 0.055)
+    cinza = cor.mean(-1, keepdims=True)
+    cor = cor + (cinza - cor) * 0.25  # aquarela é um pouco desbotada
+    return np.clip(1 - (1 - cor) * 0.9, 0, 1)
+
+
+def borrar(x, m, r=3):
+    """Média numa janela (2r+1)² só entre os pixels cobertos pela UV (tira o ruído do bake)."""
+    def caixa_(a):
+        for eixo in (0, 1):
+            c = np.cumsum(np.pad(a, [(r + 1, r) if e == eixo else (0, 0) for e in range(2)], mode="edge"), axis=eixo)
+            a = (np.take(c, range(2 * r + 1, c.shape[eixo]), axis=eixo) - np.take(c, range(0, c.shape[eixo] - 2 * r - 1), axis=eixo))
+        return a
+    mf = m.astype(np.float32)
+    return caixa_(x * mf) / np.maximum(caixa_(mf), 1e-3)
+
+
+def suavizar(cam):
+    m = cam["cobre"]
+    for k in ("luz", "ao"):
+        canal = borrar(cam[k].mean(-1), m)
+        if k == "ao":  # as estruturas têm muita fresta: o AO fica mais claro para a tinta ir só nos vincos fundos
+            canal = np.clip(canal * 1.1 + 0.05, 0, 1)
+        cam[k] = np.repeat(canal[..., None], 3, -1)
+    return cam
+
+
+def gravura_estrutura(cam, res, esboco, passo):
+    """Papel + aquarela (cor do vértice) + hachura pela posição no mundo.
+
+    Diferente do teste: a luz assada não tem sombra projetada (no Roblox o sol anda, a sombra é
+    dele), a hachura só marca o volume que fica de costas para a luz, e o nanquim dos vincos só
+    entra nas dobras fundas (o contorno já desenha as bordas).
+    """
+    m = cam["cobre"]
+    pos, luz, ao = (cam["posicao"] - 0.5) * 800, cam["luz"].mean(-1), cam["ao"].mean(-1)
+    papel = gt.PAPEL * (0.94 + 0.06 * gt.ruido_uv(res, 4, 1) + 0.04 * gt.ruido_uv(res, 64, 2))[..., None]
+    mancha = 0.88 + 0.12 * gt.ruido_uv(res, 16, 3)
+    colorido = papel * (1 - 0.62 * (1 - aguada_livre(cam)) * mancha[..., None])
+    luzn = np.clip(luz / max(np.percentile(luz[m], 92), 1e-3), 0, 1)
+    tom = np.clip((1 - luzn) * 0.75 + (1 - ao) * 0.35 - 0.12, 0, 1)
+    k = 2 * math.pi / passo
+    l1 = np.sin((pos[..., 0] + pos[..., 1] + pos[..., 2] * 0.6) * k * 0.707)
+    l2 = np.sin((pos[..., 0] - pos[..., 1] + pos[..., 2] * 0.6) * k * 0.707)
+    l3 = np.sin(pos[..., 2] * k)
+    c1 = np.clip((tom - 0.25) * 0.4, 0, 0.13)
+    c2 = np.clip((tom - 0.5) * 0.4, 0, 0.10)
+    c3 = np.clip((tom - 0.7) * 0.4, 0, 0.07)
+    hach = np.maximum.reduce([l1 > 1 - 2 * c1, l2 > 1 - 2 * c2, l3 > 1 - 2 * c3]) & (tom > 0.25)
+    vinco = np.clip((0.32 - ao) * 3.5, 0, 1)
+    if esboco:
+        tinta = np.clip(vinco * 0.7 + hach * (tom > 0.4) * 0.45, 0, 1) * (gt.ruido_uv(res, 2, 4) > 0.3)
+        out = papel + (gt.LAPIS - papel) * tinta[..., None] * 0.6
+    else:
+        tinta = np.clip(np.maximum(hach * 0.75, vinco * 0.8), 0, 1)
+        out = colorido + (gt.TINTA - colorido) * tinta[..., None] * 0.85
+    out[~m] = gt.PAPEL
+    return np.clip(out, 0, 1)
+
+
+def salvar_jpg(arr, caminho):
+    res = arr.shape[0]
+    img = bpy.data.images.new(os.path.basename(caminho), res, res)
+    img.pixels = np.concatenate([arr, np.ones((res, res, 1), np.float32)], -1).ravel()
+    img.filepath_raw = caminho
+    img.file_format = "JPEG"
+    bpy.context.scene.render.image_settings.quality = 88
+    img.save()
+    return img
+
+
+def gravar(chave, amostras, render):
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(AQUI, f"estrutura_{chave}.blend"))
+    gt.AMOSTRAS = amostras
+    c = bpy.context.scene
+    pasta = os.path.join(SAIDA, chave)
+    os.makedirs(pasta, exist_ok=True)
+    malhas = [o for o in c.objects if o.type == "MESH" and not o.name.endswith(SEM_GRAVURA) and o.name != "Boneco"]
+    exportar = []
+    for obj in malhas:
+        peca = obj.name.split("_")[-1] if obj.name != "Chao" else "Chao"
+        triangular(obj)
+        a, px_por_stud = desdobrar(obj)
+        passo = max(0.9, 7.0 / px_por_stud)  # a hachura precisa de ~7 pixels por linha
+        sombras = [(l, l.data.use_shadow) for l in c.objects if l.type == "LIGHT" and l.data.type == "SUN"]
+        for l, _ in sombras:
+            l.data.use_shadow = False  # só o volume; a sombra no jogo é do sol do Roblox
+        cam = suavizar(gt.assar(obj, RES))
+        for l, u in sombras:
+            l.data.use_shadow = u
+        pint = salvar_jpg(gravura_estrutura(cam, RES, False, passo), os.path.join(pasta, f"{peca}_pintado.jpg"))
+        obj.data.materials.clear()
+        obj.data.materials.append(gt.material_final(f"{peca}_Pintado", pint))
+        base = obj.name
+        obj.name = f"{base}_Pintado"
+        print(f"{chave}/{peca}: área {a:.0f}, {px_por_stud:.1f} px/stud, passo da hachura {passo:.2f} stud", flush=True)
+        if peca == "Chao":
+            continue
+        grupo = [obj]
+        if peca not in SO_DENTRO:
+            esb = salvar_jpg(gravura_estrutura(cam, RES, True, passo), os.path.join(pasta, f"{peca}_esboco.jpg"))
+            e = bpy.data.objects.new(f"{base}_Esboco", obj.data.copy())
+            e.data.materials.clear()
+            e.data.materials.append(gt.material_final(f"{peca}_Esboco", esb))
+            c.collection.objects.link(e)
+            e.hide_render = True  # na prévia aparece só a versão pintada
+            grupo.append(e)
+        grupo.append(gt.contorno(obj, f"{base}_Contorno", 0.3 if peca in GROSSO else 0.1))
+        exportar += grupo
+    vidros = [o for o in c.objects if o.type == "MESH" and o.name.endswith("Vidros")]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in exportar + vidros:
+        o.select_set(True)
+    hidden = [o for o in exportar if o.hide_render]
+    bpy.ops.export_scene.fbx(filepath=os.path.join(SAIDA, f"{chave}.fbx"), use_selection=True, path_mode="COPY", embed_textures=True,
+                             apply_unit_scale=True, axis_forward="-Z", axis_up="Y", mesh_smooth_type="FACE", colors_type="SRGB")
+    print(chave, "FBX:", len(exportar + vidros), "malhas", flush=True)
+    for o in hidden:
+        o.hide_render = True
+    if not render:
+        return
+    # luz parecida com a do Roblox (Future, sol fraco, ambiente alto) e fundo de papel
+    w = c.world
+    bg = w.node_tree.nodes["Background"]
+    bg.inputs["Color"].default_value = (*(gt.PAPEL ** 2.2), 1)
+    bg.inputs["Strength"].default_value = 1.3
+    for o in c.objects:
+        if o.type == "LIGHT":
+            o.data.energy = 1.1 if o.data.type == "SUN" else 350
+    c.cycles.samples = 32
+    cam_ob = c.camera
+    info = info_de(chave)
+    lentes = info.get("lentes", {})
+    os.makedirs(PREVIA, exist_ok=True)
+    for vista in ("frente", "detalhe", "dentro"):
+        if vista not in info["cam"]:
+            continue
+        de, para = info["cam"][vista]
+        lente = lentes.get(vista, info.get("lente_detalhe", 45) if vista == "detalhe" else (18 if vista == "dentro" else 32))
+        bg.inputs["Strength"].default_value = 0.7 if vista == "dentro" else 1.3
+        ep.foto(c, cam_ob, os.path.join(PREVIA, f"{chave}_{vista}.jpg"), de, para, lente=lente)
+
+
+def main():
+    so, amostras, render = None, 32, "--sem-render" not in ARGS
+    for a in ARGS:
+        if a.startswith("--so="):
+            so = a.split("=", 1)[1].split(",")
+        if a.startswith("--amostras="):
+            amostras = int(a.split("=", 1)[1])
+    os.makedirs(SAIDA, exist_ok=True)
+    for chave in ESTRUTURAS:
+        if so and chave not in so:
+            continue
+        gravar(chave, amostras, render)
+
+
+if __name__ == "__main__":
+    main()
