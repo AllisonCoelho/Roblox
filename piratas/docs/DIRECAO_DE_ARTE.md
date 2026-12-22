@@ -82,8 +82,7 @@ modelos**, pelo Blender:
 
 ## Próximos passos
 
-1. O dono aprova estas telas e escolhe o nome do narrador.
-2. Assar a textura de gravura num conjunto pequeno de peças: uma casa de casco, uma árvore,
-   uma rocha e o chão do Porto. Depois testar no Studio, para ver se a gravura se lê bem no
-   Roblox e no celular.
+1. ~~O dono aprova estas telas~~ (aprovado). Falta escolher o nome do narrador.
+2. ~~Assar a textura de gravura em 4 peças do Porto~~ (feito, ver `GRAVURA_TESTE.md`). Falta o
+   dono testar no Studio se a gravura se lê bem no Roblox e no celular.
 3. Só então aplicar na ilha inteira, região por região.
