@@ -1,0 +1,126 @@
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#0b1320;font-family:Arial,Helvetica,sans-serif}</style></head>
+<body><canvas id="c" width="1600" height="1000"></canvas>
+<script>
+const c = document.getElementById('c'), g = c.getContext('2d');
+const R = (() => { let s = 5; return () => (s = (s * 9301 + 49297) % 233280) / 233280 })();
+// céu
+let ceu = g.createLinearGradient(0, 0, 0, 1000);
+ceu.addColorStop(0, '#fff3c4'); ceu.addColorStop(0.18, '#9fd3ee'); ceu.addColorStop(0.7, '#3f7fae'); ceu.addColorStop(1, '#16314f');
+g.fillStyle = ceu; g.fillRect(0, 0, 1600, 1000);
+
+// degraus: cada mar é uma plataforma de rocha com água em cima; o de cima fica mais ao norte (direita)
+// altura real (studs) -> y na tela (escala comprimida, os números mostram o valor real)
+const mares = [
+  { nome: 'O FUNDO', sub: 'mar mais baixo · tudo que cai para aqui', alt: 0, x0: 0, x1: 1600, y: 860, cor: '#1f5f86' },
+  { nome: 'MAR DAS CORRENTES', sub: 'Degrau 1', alt: 900, x0: 640, x1: 1600, y: 650, cor: '#2a7aa6' },
+  { nome: 'MAR DOS VENTOS ALTOS', sub: 'Degrau 2', alt: 1900, x0: 980, x1: 1600, y: 450, cor: '#3b93bd' },
+  { nome: 'MAR DAS NUVENS', sub: 'Degrau 3', alt: 3000, x0: 1250, x1: 1600, y: 260, cor: '#5fb3d6' },
+];
+// nascente no topo
+g.fillStyle = 'rgba(255,255,255,0.85)';
+for (let i = 0; i < 30; i++) { g.beginPath(); g.arc(1380 + R() * 220, 60 + R() * 70, 20 + R() * 30, 0, 7); g.fill() }
+g.fillStyle = '#ffe27a'; g.beginPath(); g.arc(1490, 95, 26, 0, 7); g.fill();
+g.fillStyle = '#5b3d00'; g.font = 'bold 18px Arial'; g.fillText('A NASCENTE (lenda) · ~4200', 1300, 30);
+
+// rocha dos degraus
+mares.forEach((m, i) => {
+  if (i === 0) return;
+  const baixo = mares[i - 1];
+  g.fillStyle = ['#5a5248', '#6b6155', '#7d7264'][i - 1];
+  g.beginPath(); g.moveTo(m.x0, m.y + 18); g.lineTo(m.x1, m.y + 18); g.lineTo(m.x1, baixo.y); g.lineTo(m.x0 + 30, baixo.y);
+  // paredão irregular
+  for (let y = baixo.y; y > m.y + 18; y -= 20) g.lineTo(m.x0 + 12 + R() * 22, y);
+  g.closePath(); g.fill();
+  // camadas da rocha
+  g.strokeStyle = 'rgba(0,0,0,0.18)'; g.lineWidth = 2;
+  for (let y = m.y + 40; y < baixo.y; y += 34) { g.beginPath(); g.moveTo(m.x0 + 30, y); g.lineTo(m.x1, y + 6); g.stroke() }
+});
+// mares (água)
+mares.forEach(m => {
+  g.fillStyle = m.cor; g.fillRect(m.x0, m.y, m.x1 - m.x0, 20);
+  g.fillStyle = 'rgba(255,255,255,0.5)'; for (let x = m.x0; x < m.x1; x += 26) g.fillRect(x, m.y, 12, 3);
+});
+// fundo: mar até embaixo
+g.fillStyle = '#1f5f86'; g.fillRect(0, 878, 1600, 122);
+
+// cascatas: a água de cada mar derrama do paredão no mar de baixo
+mares.forEach((m, i) => {
+  if (i === 0) return;
+  const baixo = mares[i - 1];
+  let cas = g.createLinearGradient(0, m.y, 0, baixo.y);
+  cas.addColorStop(0, '#d8f6ff'); cas.addColorStop(1, '#8fd6ec');
+  g.fillStyle = cas; g.beginPath();
+  g.moveTo(m.x0 + 4, m.y + 4); g.lineTo(m.x0 + 40, m.y + 4);
+  g.quadraticCurveTo(m.x0 - 10, (m.y + baixo.y) / 2, m.x0 - 30, baixo.y);
+  g.lineTo(m.x0 - 110, baixo.y); g.quadraticCurveTo(m.x0 - 40, (m.y + baixo.y) / 2, m.x0 + 4, m.y + 4); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 2;
+  for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(m.x0 + 10 + k * 5, m.y + 6); g.quadraticCurveTo(m.x0 - 30 - k * 8, (m.y + baixo.y) / 2, m.x0 - 40 - k * 12, baixo.y); g.stroke() }
+  g.fillStyle = 'rgba(255,255,255,0.75)';
+  for (let k = 0; k < 18; k++) { g.beginPath(); g.arc(m.x0 - 110 + R() * 110, baixo.y - 4 + R() * 10, 8 + R() * 12, 0, 7); g.fill() }
+});
+
+// ilha Sucata no Fundo
+g.fillStyle = '#7a8b5a'; g.beginPath(); g.moveTo(60, 862);
+g.quadraticCurveTo(140, 800, 260, 790); g.lineTo(330, 700); g.lineTo(370, 690); g.lineTo(410, 770); // Espinhaço
+g.quadraticCurveTo(500, 780, 560, 840); g.lineTo(600, 862); g.fill();
+g.fillStyle = '#e9d9a6'; g.fillRect(60, 858, 540, 6);
+g.fillStyle = '#ffe27a'; g.fillRect(364, 672, 6, 18); g.beginPath(); g.arc(367, 670, 6, 0, 7); g.fill(); // farol
+// cascos no porto
+for (let i = 0; i < 4; i++) { g.fillStyle = '#7a4b25'; g.beginPath(); g.ellipse(100 + i * 40, 856, 16, 7, 0, 0, Math.PI); g.fill() }
+g.fillStyle = '#fff'; g.font = 'bold 16px Arial'; g.fillText('SUCATA', 230, 890);
+g.font = '12px Arial'; g.fillText('Porto', 90, 910); g.fillText('Espinhaço + farol (420)', 300, 660); g.fillText('Pé da Cascata', 520, 910);
+
+// coisas caindo
+[[700, 600], [760, 380], [1060, 420], [1020, 220], [680, 760]].forEach(([x, y], i) => {
+  g.save(); g.translate(x, y); g.rotate(i); g.fillStyle = i % 2 ? '#7a4b25' : '#c9c2b2'; g.fillRect(-10, -4, 20, 8); g.restore();
+  g.strokeStyle = 'rgba(255,255,255,0.5)'; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(x, y - 40); g.lineTo(x, y - 8); g.stroke(); g.setLineDash([]);
+});
+
+// subir: elevador do Cobrador ao lado da cascata
+const ex = 600;
+g.strokeStyle = '#3a2a1a'; g.lineWidth = 6; g.beginPath(); g.moveTo(ex, 862); g.lineTo(ex, 650); g.stroke();
+g.strokeStyle = '#c9a24a'; g.lineWidth = 2; for (let y = 655; y < 860; y += 12) { g.beginPath(); g.moveTo(ex - 6, y); g.lineTo(ex + 6, y + 6); g.stroke() }
+g.fillStyle = '#c9a24a'; g.fillRect(ex - 22, 740, 44, 26);
+g.fillStyle = '#fff'; g.font = 'bold 14px Arial'; g.textAlign = 'center';
+g.fillText('SUBIR: o Elevador do Cobrador', ex - 120, 712); g.font = '12px Arial';
+g.fillText('(única passagem; ele cobra caro)', ex - 120, 728);
+// setas
+function seta(x1, y1, x2, y2, cor, rotulo, sub) {
+  g.strokeStyle = cor; g.fillStyle = cor; g.lineWidth = 4; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - 14 * Math.cos(a - 0.4), y2 - 14 * Math.sin(a - 0.4)); g.lineTo(x2 - 14 * Math.cos(a + 0.4), y2 - 14 * Math.sin(a + 0.4)); g.fill();
+  g.font = 'bold 14px Arial'; g.textAlign = 'center'; g.fillText(rotulo, (x1 + x2) / 2, (y1 + y2) / 2 - 22);
+  g.font = '12px Arial'; g.fillText(sub, (x1 + x2) / 2, (y1 + y2) / 2 - 6);
+}
+seta(640, 880, 640, 680, '#ffe27a', '', '');
+seta(930, 455, 860, 640, '#ff8a8a', '', '');
+g.fillStyle = '#ff8a8a'; g.font = 'bold 14px Arial'; g.textAlign = 'right'; g.fillText('CAIR: pular na cascata', 840, 520); g.font = '12px Arial'; g.fillText('queda rápida para o mar de baixo', 840, 536);
+seta(1190, 270, 1120, 440, '#ff8a8a', 'CAIR', '');
+seta(1460, 640, 1460, 480, '#ffe27a', 'SUBIR (depois)', 'cada degrau tem o seu guardião');
+
+// réguas de altura reais
+g.textAlign = 'left';
+mares.forEach(m => {
+  const ly = m.alt === 0 ? m.y - 30 : m.y + 60, lx = m.alt === 0 ? m.x0 + 60 : m.x0 + 90;
+  g.fillStyle = '#fff'; g.font = 'bold 17px Arial'; g.fillText(m.nome, lx, ly);
+  g.font = '13px Arial'; g.fillStyle = '#e6f4ff'; g.fillText(`${m.sub} · altura ${m.alt} studs`, lx, ly + 18);
+});
+
+// painel
+g.fillStyle = 'rgba(11,19,32,0.88)'; g.fillRect(20, 20, 560, 300);
+g.fillStyle = '#fff'; g.font = 'bold 22px Arial'; g.fillText('O MUNDO EM DEGRAUS (corte lateral)', 40, 55);
+g.font = '14px Arial'; g.fillStyle = '#c9d6e3';
+[
+  'Depois da Grande Quebra, o mar virou uma escada.',
+  'Cada mar derrama a água no de baixo por cascatas gigantes.',
+  'Tudo o que cai para no Fundo: navios, ruínas, pessoas.',
+  '',
+  'Subir: só pelo Elevador do Cobrador (chefe do Pé da Cascata).',
+  'Cair: pular de qualquer borda leva ao mar de baixo.',
+  'Quem comeu fruta afunda: cair na água sem barco é perigoso.',
+  '',
+  'Escala vertical comprimida no desenho; números = studs reais.',
+  'Proposta técnica: cada mar é um place próprio; a queda é uma',
+  'animação + teleporte, e os mares de cima aparecem ao longe.',
+].forEach((t, i) => g.fillText(t, 40, 85 + i * 21));
+g.fillStyle = '#9fb0c2'; g.font = '12px Arial'; g.fillText('Mockup 2 · não é print do Roblox', 1400, 990);
+</script></body></html>

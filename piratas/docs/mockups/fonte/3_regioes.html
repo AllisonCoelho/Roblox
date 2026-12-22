@@ -1,0 +1,125 @@
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#0d1b2a;font-family:Arial,Helvetica,sans-serif}</style></head>
+<body><canvas id="c" width="1800" height="1180"></canvas>
+<script>
+const c = document.getElementById('c'), g = c.getContext('2d');
+const R = (() => { let s = 3; return () => (s = (s * 9301 + 49297) % 233280) / 233280 })();
+const W = 580, H = 560, M = 15;
+const REG = [
+  { nome: 'Porto dos Caídos', papel: 'vila inicial', cores: ['#7A4B25', '#C98B4A', '#E8D3A8', '#2F6F8F', '#F2B84B'],
+    marcos: ['Cascos de navio virados viram casas', 'Cais de tábuas e cordas', 'Lanternas amarelas', 'O "Navio-Taverna" no centro'],
+    clima: 'acolhedor, fim de tarde dourado', cena: porto },
+  { nome: 'Praia dos Destroços', papel: 'tutorial · primeiros inimigos', cores: ['#E8CF8E', '#BFA46A', '#6B4A2B', '#7FC8D8', '#F4F1E8'],
+    marcos: ['Areia cheia de mastros e velas rasgadas', 'Baús encalhados (onde o tutorial ensina)', 'Caranguejos de sucata (inimigos)', 'Um mastro gigante cravado na areia'],
+    clima: 'claro, ensolarado, fácil de ler', cena: praia },
+  { nome: 'Mata Encharcada', papel: 'névoa · onde nasce a 1ª fruta', cores: ['#2F6E43', '#3E8F5A', '#9FD9B0', '#5B4A3A', '#C9F2FF'],
+    marcos: ['Árvores gigantes bebendo a névoa da cascata', 'Raízes sobre poças', 'Gotas brilhantes no ar', 'Clareira com uma árvore torta (futura 1ª fruta)'],
+    clima: 'úmido, verde, misterioso', cena: mata },
+  { nome: 'Cidade Afogada', papel: 'ruínas meio submersas', cores: ['#4F8FA8', '#2C5E73', '#C9C2B2', '#8C9EA6', '#9FE0D0'],
+    marcos: ['Torres e arcos tombados na água', 'Um palácio caído de lado', 'Ruas viraram canais', 'Estátua de um rei sem cabeça'],
+    clima: 'azul-esverdeado, silencioso, antigo', cena: cidade },
+  { nome: 'Espinhaço', papel: 'montanha · farol · mirante', cores: ['#8C7F72', '#5E554C', '#D9D0C1', '#FFE27A', '#7FB9D6'],
+    marcos: ['Trilha em zigue-zague até o topo', 'O farol, visível de toda a ilha', 'Mirante: dá para ver o Mar de Cima', 'Ossos de uma criatura enorme'],
+    clima: 'ventoso, alto, épico', cena: espinhaco },
+  { nome: 'Pé da Cascata', papel: 'chefe: o Cobrador', cores: ['#D8F6FF', '#7FD6E6', '#3A3F4A', '#C9A24A', '#B33A3A'],
+    marcos: ['A queda colossal com névoa constante', 'O Elevador do Cobrador (correntes e engrenagens)', 'Cabine do pedágio com o símbolo dele', 'Arena de pedra molhada aos pés da queda'],
+    clima: 'barulhento, gigante, ameaçador', cena: pe },
+];
+
+function ceu(x, y, w, h, a, b) { const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(x, y, w, h) }
+function porto(x, y, w, h) {
+  ceu(x, y, w, h, '#f6c27a', '#e98d5a');
+  g.fillStyle = '#2F6F8F'; g.fillRect(x, y + h * 0.72, w, h * 0.28);
+  for (let i = 0; i < 5; i++) { // cascos virados = casas
+    const cx = x + 60 + i * 100, cy = y + h * 0.7;
+    g.fillStyle = '#7A4B25'; g.beginPath(); g.ellipse(cx, cy, 46, 52, 0, Math.PI, 0); g.fill();
+    g.strokeStyle = '#4a2c14'; g.lineWidth = 2; for (let k = 1; k < 4; k++) { g.beginPath(); g.ellipse(cx, cy, 46, 52 - k * 12, 0, Math.PI, 0); g.stroke() }
+    g.fillStyle = '#F2B84B'; g.fillRect(cx - 8, cy - 26, 16, 16); // janela
+  }
+  g.fillStyle = '#8b5a2b'; g.fillRect(x, y + h * 0.71, w, 8);
+  for (let i = 0; i < 8; i++) g.fillRect(x + 20 + i * 70, y + h * 0.71, 6, 40);
+  for (let i = 0; i < 6; i++) { g.fillStyle = '#F2B84B'; g.beginPath(); g.arc(x + 40 + i * 95, y + h * 0.45, 6, 0, 7); g.fill() }
+}
+function praia(x, y, w, h) {
+  ceu(x, y, w, h, '#bfe9ff', '#e8f6ff');
+  g.fillStyle = '#7FC8D8'; g.fillRect(x, y + h * 0.55, w, h * 0.15);
+  g.fillStyle = '#E8CF8E'; g.fillRect(x, y + h * 0.66, w, h * 0.34);
+  g.fillStyle = '#6B4A2B'; g.save(); g.translate(x + w * 0.62, y + h * 0.7); g.rotate(-0.25); g.fillRect(-8, -h * 0.55, 16, h * 0.6); g.restore(); // mastro gigante
+  g.fillStyle = '#F4F1E8'; g.beginPath(); g.moveTo(x + w * 0.6, y + h * 0.2); g.lineTo(x + w * 0.85, y + h * 0.3); g.lineTo(x + w * 0.62, y + h * 0.45); g.fill();
+  for (let i = 0; i < 9; i++) { g.save(); g.translate(x + 30 + R() * (w - 60), y + h * 0.72 + R() * h * 0.2); g.rotate(R() * 2); g.fillStyle = '#6B4A2B'; g.fillRect(-20, -5, 40, 10); g.restore() }
+  g.fillStyle = '#8b5a2b'; g.fillRect(x + 60, y + h * 0.78, 50, 32); g.fillStyle = '#c9a24a'; g.fillRect(x + 60, y + h * 0.78, 50, 8); // baú
+  for (let i = 0; i < 3; i++) { // caranguejo de sucata
+    const cx = x + 220 + i * 90, cy = y + h * 0.9;
+    g.fillStyle = '#9aa3ab'; g.beginPath(); g.ellipse(cx, cy, 18, 11, 0, 0, 7); g.fill();
+    g.fillStyle = '#c0392b'; g.beginPath(); g.arc(cx - 20, cy - 6, 6, 0, 7); g.arc(cx + 20, cy - 6, 6, 0, 7); g.fill();
+  }
+}
+function mata(x, y, w, h) {
+  ceu(x, y, w, h, '#cfe9dc', '#8fc6a6');
+  for (let k = 0; k < 3; k++) { g.fillStyle = `rgba(255,255,255,${0.15 + k * 0.08})`; g.fillRect(x, y + h * (0.3 + k * 0.15), w, 30) }
+  for (let i = 0; i < 6; i++) {
+    const tx = x + 40 + i * 95, base = y + h;
+    g.fillStyle = '#5B4A3A'; g.fillRect(tx - 12, y + h * 0.3, 24, h * 0.7);
+    g.fillStyle = i % 2 ? '#2F6E43' : '#3E8F5A'; g.beginPath(); g.arc(tx, y + h * 0.28, 62, 0, 7); g.fill();
+    g.strokeStyle = '#5B4A3A'; g.lineWidth = 6; g.beginPath(); g.moveTo(tx, base - 20); g.quadraticCurveTo(tx + 30, base - 5, tx + 50, base - 10); g.stroke();
+  }
+  g.fillStyle = '#9FD9B0'; g.globalAlpha = 0.5; g.beginPath(); g.ellipse(x + w / 2, y + h * 0.92, w * 0.4, 18, 0, 0, 7); g.fill(); g.globalAlpha = 1;
+  for (let i = 0; i < 30; i++) { g.fillStyle = '#C9F2FF'; g.beginPath(); g.arc(x + R() * w, y + R() * h * 0.8, 2 + R() * 2, 0, 7); g.fill() }
+}
+function cidade(x, y, w, h) {
+  ceu(x, y, w, h, '#a9d6e0', '#6fa7b8');
+  for (let i = 0; i < 5; i++) { // torres tombadas
+    g.save(); g.translate(x + 60 + i * 110, y + h * 0.75); g.rotate((i % 2 ? 1 : -1) * (0.1 + R() * 0.3));
+    g.fillStyle = '#C9C2B2'; g.fillRect(-22, -h * (0.3 + R() * 0.25), 44, h * 0.6);
+    g.fillStyle = '#8C9EA6'; g.fillRect(-26, -h * 0.55, 52, 14); g.restore();
+  }
+  g.fillStyle = '#C9C2B2'; g.beginPath(); g.arc(x + w * 0.5, y + h * 0.68, 70, Math.PI, 0); g.lineTo(x + w * 0.5 + 50, y + h * 0.68); g.arc(x + w * 0.5, y + h * 0.68, 50, 0, Math.PI, true); g.fill(); // arco
+  g.fillStyle = 'rgba(44,94,115,0.85)'; g.fillRect(x, y + h * 0.68, w, h * 0.32);
+  g.fillStyle = 'rgba(159,224,208,0.35)'; for (let i = 0; i < 12; i++) g.fillRect(x + R() * w, y + h * 0.7 + R() * h * 0.25, 40, 3);
+  g.fillStyle = '#C9C2B2'; g.fillRect(x + w - 90, y + h * 0.48, 30, 80); // rei sem cabeça
+  g.fillRect(x + w - 104, y + h * 0.48, 58, 18);
+}
+function espinhaco(x, y, w, h) {
+  ceu(x, y, w, h, '#d9ecf7', '#7FB9D6');
+  g.fillStyle = '#5a6b7c'; g.fillRect(x, y + 40, w, 16); // mar de cima ao longe
+  g.fillStyle = '#e6f4ff'; g.font = '12px Arial'; g.fillText('Mar de Cima ao longe', x + 10, y + 34);
+  g.fillStyle = '#8C7F72'; g.beginPath(); g.moveTo(x, y + h); g.lineTo(x + w * 0.45, y + h * 0.18); g.lineTo(x + w * 0.58, y + h * 0.22); g.lineTo(x + w, y + h); g.fill();
+  g.fillStyle = '#5E554C'; g.beginPath(); g.moveTo(x + w * 0.45, y + h * 0.18); g.lineTo(x + w * 0.58, y + h * 0.22); g.lineTo(x + w * 0.7, y + h); g.lineTo(x + w * 0.55, y + h); g.fill();
+  g.strokeStyle = '#D9D0C1'; g.lineWidth = 4; g.beginPath(); // trilha zigue-zague
+  let tx = x + w * 0.2, ty = y + h - 10; g.moveTo(tx, ty);
+  for (let k = 0; k < 6; k++) { tx = x + w * (k % 2 ? 0.25 : 0.55) + k * 12; ty -= h * 0.12; g.lineTo(tx, ty) } g.stroke();
+  g.fillStyle = '#f4f1e8'; g.fillRect(x + w * 0.5 - 8, y + h * 0.06, 16, 50); // farol
+  g.fillStyle = '#B33A3A'; g.fillRect(x + w * 0.5 - 8, y + h * 0.1, 16, 8);
+  g.fillStyle = '#FFE27A'; g.beginPath(); g.arc(x + w * 0.5, y + h * 0.06, 9, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,226,122,0.25)'; g.beginPath(); g.moveTo(x + w * 0.5, y + h * 0.06); g.lineTo(x + w, y); g.lineTo(x + w, y + 60); g.fill();
+  g.strokeStyle = '#efe7da'; g.lineWidth = 5; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + w * 0.8, y + h * 0.78, 30 + k * 8, 3.6, 5.6); g.stroke() } // costelas
+}
+function pe(x, y, w, h) {
+  ceu(x, y, w, h, '#9db4c4', '#5b6f80');
+  g.fillStyle = '#3A3F4A'; g.fillRect(x, y, w, h * 0.12);
+  const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, '#D8F6FF'); gr.addColorStop(1, '#7FD6E6');
+  g.fillStyle = gr; g.fillRect(x + w * 0.18, y + h * 0.1, w * 0.5, h * 0.75);
+  g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 2; for (let i = 0; i < 22; i++) { g.beginPath(); g.moveTo(x + w * 0.2 + i * 13, y + h * 0.1); g.lineTo(x + w * 0.2 + i * 13 + 3, y + h * 0.82); g.stroke() }
+  g.fillStyle = 'rgba(255,255,255,0.8)'; for (let i = 0; i < 26; i++) { g.beginPath(); g.arc(x + w * 0.15 + R() * w * 0.6, y + h * 0.82 + R() * 30, 12 + R() * 16, 0, 7); g.fill() }
+  g.strokeStyle = '#2b2b2b'; g.lineWidth = 6; g.beginPath(); g.moveTo(x + w * 0.8, y + h * 0.12); g.lineTo(x + w * 0.8, y + h * 0.9); g.stroke(); // elevador
+  g.strokeStyle = '#C9A24A'; g.lineWidth = 2; for (let k = 0; k < 20; k++) { g.beginPath(); g.moveTo(x + w * 0.8 - 6, y + h * 0.14 + k * 18); g.lineTo(x + w * 0.8 + 6, y + h * 0.14 + k * 18 + 8); g.stroke() }
+  g.fillStyle = '#C9A24A'; g.fillRect(x + w * 0.8 - 30, y + h * 0.55, 60, 40);
+  g.fillStyle = '#3A3F4A'; g.fillRect(x + w * 0.86, y + h * 0.72, 70, 60); // cabine do pedágio
+  g.fillStyle = '#B33A3A'; g.beginPath(); g.arc(x + w * 0.86 + 35, y + h * 0.72 + 22, 14, 0, 7); g.fill();
+  g.fillStyle = '#C9A24A'; g.font = 'bold 16px Arial'; g.textAlign = 'center'; g.fillText('$', x + w * 0.86 + 35, y + h * 0.72 + 28); g.textAlign = 'left';
+  g.fillStyle = '#5E554C'; g.beginPath(); g.ellipse(x + w * 0.45, y + h * 0.95, w * 0.4, 22, 0, 0, 7); g.fill(); // arena
+}
+
+REG.forEach((r, i) => {
+  const cx = M + (i % 3) * (W + M), cy = M + Math.floor(i / 3) * (H + M);
+  g.fillStyle = '#16263a'; g.fillRect(cx, cy, W, H);
+  g.save(); g.beginPath(); g.rect(cx + 12, cy + 52, W - 24, 280); g.clip(); r.cena(cx + 12, cy + 52, W - 24, 280); g.restore();
+  g.fillStyle = '#fff'; g.font = 'bold 24px Arial'; g.fillText(r.nome, cx + 14, cy + 32);
+  g.fillStyle = '#ffd98a'; g.font = '14px Arial'; g.textAlign = 'right'; g.fillText(r.papel, cx + W - 14, cy + 32); g.textAlign = 'left';
+  r.cores.forEach((cor, k) => { g.fillStyle = cor; g.fillRect(cx + 14 + k * 64, cy + 346, 56, 30); g.fillStyle = '#9fb0c2'; g.font = '11px Arial'; g.fillText(cor, cx + 14 + k * 64, cy + 390) });
+  g.fillStyle = '#e6eef6'; g.font = 'bold 14px Arial'; g.fillText('Pontos de referência', cx + 14, cy + 418);
+  g.font = '14px Arial'; g.fillStyle = '#c9d6e3';
+  r.marcos.forEach((m, k) => g.fillText('• ' + m, cx + 14, cy + 440 + k * 22));
+  g.fillStyle = '#9FE0D0'; g.font = 'italic 14px Arial'; g.fillText('Clima: ' + r.clima, cx + 14, cy + 540);
+});
+g.fillStyle = '#6b7c8f'; g.font = '12px Arial'; g.fillText('Mockup 3 · conceitos das regiões da ilha Sucata · não é print do Roblox', 15, 1172);
+</script></body></html>

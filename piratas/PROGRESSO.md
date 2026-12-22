@@ -1,0 +1,60 @@
+# PROGRESSO — Jogo de piratas: mares em degraus (título provisório)
+
+Jogo de piratas em mundo aberto (navegar, lutar, comer frutas, evoluir), com nomes, personagens,
+frutas e visual **originais**. O diferencial: os mares ficam empilhados em degraus e cada um
+despeja água no de baixo em cascatas gigantes. Dá para subir por elas e cair delas.
+
+## Regras deste jogo
+
+- Fica só nesta pasta (`piratas/`), com o seu próprio projeto do Rojo (a ser criado).
+  O `default.project.json` da raiz continua sendo o Despertar.
+- **Place separado.** O CI atual (`.github/workflows/validate.yml`) publica só o Despertar no place
+  `112360499723635` e não toca nesta pasta. O jogo novo só ganha publicação automática quando o
+  dono criar a experiência nova no Creator Hub e autorizar um workflow próprio.
+- Nada de frutas, combate ou loja por enquanto: primeiro o mapa.
+
+## Lore (resumo)
+
+Havia um só mar, até a Grande Quebra partir o mundo em degraus. Tudo o que cai para no mar mais
+baixo, o **Fundo**: navios, ruínas, pessoas. No topo dizem que existe a **Nascente**, de onde vem
+toda a água e as frutas. Quem come uma fruta ganha um poder, mas o mar o puxa para baixo e ele
+não consegue nadar.
+
+## Etapas
+
+| Etapa | Situação |
+|---|---|
+| 0. Mockups do mapa (vista de cima, corte lateral, conceito das regiões) | feito · **aguardando aprovação** |
+| 1. Projeto Rojo próprio + terreno em blocos de Sucata (tamanho e tempo de caminhada) | não começou |
+| 2. Regiões, uma por vez: Porto → Praia → Mata → Cidade → Espinhaço → Pé da Cascata | não começou |
+| 3. Desempenho: StreamingEnabled, peças reutilizáveis, teste no celular | não começou |
+
+## Mockups (não são prints do Roblox)
+
+- `docs/mockups/1_mapa_sucata.png` — ilha vista de cima, regiões, caminhos com distância e tempo
+  andando (16 studs/s), escala.
+- `docs/mockups/2_corte_lateral.png` — os mares em degraus, cascatas, subir (Elevador do
+  Cobrador) e cair.
+- `docs/mockups/3_regioes.png` — conceito de cada região: cores, pontos de referência e clima.
+- Fontes editáveis em `docs/mockups/fonte/`. As medidas ficam em `fonte/layout.js` e vão
+  virar os dados do terreno.
+
+## Medidas propostas da ilha Sucata
+
+- Cerca de 2400 × 2000 studs. Sul → norte andando: ~2 min. Leste → oeste: ~2 min 30 s.
+- Porto dos Caídos (sul, início) · Praia dos Destroços (sudeste) · Mata Encharcada (oeste) ·
+  Cidade Afogada (leste, meio submersa) · Espinhaço (centro-norte, ~420 studs de altura, farol) ·
+  Pé da Cascata (norte, chefe: o Cobrador).
+- Mares: Fundo 0 · Mar das Correntes 900 · Mar dos Ventos Altos 1900 · Mar das Nuvens 3000 ·
+  a Nascente (lenda) ~4200.
+
+## Decisões em aberto
+
+- Título do jogo.
+- Cada mar num place próprio (queda = animação + teleporte; os mares de cima aparecem ao longe)
+  ou tudo no mesmo place. Proposta: places separados, por desempenho.
+- Nomes dos mares de cima (provisórios).
+
+## Como abrir
+
+Ainda não há projeto jogável. Os mockups abrem no navegador (`docs/mockups/fonte/*.html`).
