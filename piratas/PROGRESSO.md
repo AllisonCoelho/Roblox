@@ -37,6 +37,7 @@ não consegue nadar.
 | 0e. Direção de arte "Diário do Cartógrafo" + telas-chave (ver `docs/DIRECAO_DE_ARTE.md`) | feito · **aprovada** (falta o nome do narrador) |
 | 0f. Teste da gravura em 4 peças do Porto: textura assada, contorno, troca lápis → tinta (ver `docs/GRAVURA_TESTE.md`) | feito · **aguardando teste no Studio** |
 | 0c. Água animada (Mar do Fundo): ondas, espuma, Cascata, corrente; código Luau + prévia em vídeo | feito · **aguardando avaliação** (falta testar no Studio) |
+| 0g. Casas do Porto modeladas à parte, com interior (ver `docs/ESTRUTURAS.md`): Casco Virado, Casa da Popa, Barraco de Remendos | feito · **aguardando aprovação das fichas** |
 | 1. Projeto Rojo próprio + terreno em blocos de Sucata (tamanho e tempo de caminhada) | não começou |
 | 2. Regiões, uma por vez: Porto → Praia → Mata → Cidade → Espinhaço → Pé da Cascata | não começou |
 | 3. Desempenho: StreamingEnabled, peças reutilizáveis, teste no celular | não começou |

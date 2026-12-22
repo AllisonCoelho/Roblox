@@ -183,7 +183,7 @@ def lampiao(bm, brilho, c, luzes=None):
             viga(bm, Vector(c) + Vector((dx, dy, 0)), Vector(c) + Vector((dx, dy, 1.2)), 0.12, 0.12, FERRO, chanfro=0)
     caixa(brilho, Vector(c) + Vector((0, 0, 0.55)), (0.75, 0.75, 1.0), VIDRO, chanfro=0.05, tinta=1.0)
     if luzes is not None:
-        luzes.append(Vector(c) + Vector((0, 0, 0.6)))
+        luzes.append(Vector(c) + Vector((0, 0, -0.7)))  # logo abaixo (dentro do vidro a luz ficaria presa)
 
 
 def boneco(bm, c, giro=0.0):
@@ -705,15 +705,19 @@ def casa_da_popa(pecas, brilho, luzes):
         viga(ext, (CX0 - 0.3, -0.5 + s * 2.4, ZD + 0.5), (CX0 - 0.3, -0.5 + s * 2.4, ZD + 7.6), 0.8, 0.45, MAD_ESC)
     viga(ext, (CX0 - 0.3, -3.3, ZD + 7.7), (CX0 - 0.3, 2.3, ZD + 7.7), 0.8, 0.6, MAD_ESC)
     # telhado de telhas de madeira com beiral
+    meia_t = cam_y(25) + 1.4
+    queda = math.degrees(math.atan2(3.2, meia_t))
+    agua_l = math.hypot(3.2, meia_t)
     for lado in (-1, 1):
-        for fila in range(6):
-            f0 = fila / 6
-            zz = ZD + 0.5 + CH + 3.2 * (1 - f0) - 0.1
-            yy = lado * (cam_y(25) + 1.4) * f0
+        # forro inclinado (fecha o telhado) e telhas por cima, em fiadas que se sobrepõem
+        agua = T((0, 0, ZD + 0.5 + CH + 3.2)) @ R(-lado * queda, "X")
+        caixa(ext, ((CX0 + CX1) / 2, lado * agua_l / 2, -0.35), (CX1 - CX0 + 3.2, agua_l, 0.3), MAD_V, chanfro=0.05, m=agua)
+        for fila in range(7):
+            yy = lado * (0.6 + fila * (agua_l - 0.6) / 6.5)
             x = CX0 - 1.4 + (fila % 2) * 0.7
             while x < CX1 + 1.4:
-                caixa(ext, (x, yy + lado * 0.0, zz), (1.3, 2.4, 0.3), rng.choice([MAD_ESC, tom(MAD_ESC, 1.2), FERRUGEM]),
-                      chanfro=0.05, tremor=0.04, m=T((0, 0, 0)) @ Matrix.Translation((0, 0, 0)))
+                caixa(ext, (x, yy, 0.0 + fila * 0.0), (1.3, 1.9, 0.3), rng.choice([MAD_ESC, tom(MAD_ESC, 1.2), FERRUGEM]),
+                      chanfro=0.05, tremor=0.04, m=agua @ R(lado * -6, "X"))
                 x += 1.4
         viga(ext, (CX0 - 1.6, 0, ZD + 0.5 + CH + 3.3), (CX1 + 1.6, 0, ZD + 0.5 + CH + 3.3), 0.8, 0.8, MAD_ESC)
     for x in (CX0, CX1):  # empenas
@@ -825,7 +829,7 @@ def casa_da_popa(pecas, brilho, luzes):
     return dict(medidas="34 x 20 x 33 studs (com o mastro)", porta=f"{PORTA_L} x {PORTA_A} studs",
                 interior="térreo (mesa de 6 lugares, fogão, armário) + escada + camarote (cama, escrivaninha, baú)",
                 cam=dict(frente=((-36, -34, 30), (12, 0, 10)), tras=((70, 34, 34), (17, 0, 12)),
-                         corte=((16, -52, 30), (17, 0, 9)), dentro=((1.5, -3.0, 4.6), (22, -1.0, 3.6)),
+                         corte=((16, -52, 30), (17, 0, 9)), dentro=((2.5, 0.8, 5.0), (24, -1.5, 3.4)),
                          detalhe=((20.0, -4.0, ZD + 5.6), (31.0, 4.0, ZD + 2.2))),
                 lente_detalhe=18,
                 corte=dict(min=(-10, -30, 0.9), max=(50, -0.6, 40)))
@@ -875,14 +879,17 @@ def barraco(pecas, brilho, luzes):
     for i in range(6):
         x = -LX / 2 - 0.8 + i * (LX + 1.6) / 6 + (LX + 1.6) / 12
         cor = rng.choice([ZINCO, FERRUGEM, tom(ZINCO, 0.8), (0.40, 0.45, 0.42)])
-        mm = T((x, 0, 1.2 + HP - 0.6)) @ R(-math.degrees(inc), "X") @ R(rng.uniform(-2, 2), "Z")
+        mm = T((x, 0, 1.2 + HP - 0.6 + 0.3)) @ R(math.degrees(inc), "X") @ R(rng.uniform(-2, 2), "Z")
         for k in range(6):  # ondas
             caixa(ext, (-1.2 + k * 0.5, 0, 0.12 * (k % 2)), (0.55, LY + 2.0, 0.12), cor, chanfro=0.02, tremor=0.01, m=mm)
         for yy in (-LY / 2, 0, LY / 2):
             caixa(ext, (0, yy, 0.25), (0.25, 0.25, 0.2), FERRO, chanfro=0.04, tremor=0, m=mm)
     # chaminé de barris empilhados
+    zb = 1.2 + HP - 0.2
     for k in range(3):
-        barril(ext, (LX / 2 - 2.5, LY / 2 - 2.0, 1.2 + HP - 0.3 + k * 3.3), cor=FERRUGEM, esc=0.55 - k * 0.06)
+        esc = 0.55 - k * 0.07
+        barril(ext, (LX / 2 - 2.5, LY / 2 - 2.0, zb), cor=FERRUGEM, esc=esc)
+        zb += 4.4 * esc - 0.15
     # toldo de vela velha em dois postes
     for s in (-1, 1):
         por(ext, kit.torno([(0.35, 0), (0.3, 7.0)], 6, MAD, rng), T((-LX / 2 - 5.0, s * 4.0, 0)))
@@ -907,7 +914,7 @@ def barraco(pecas, brilho, luzes):
         caixa(adr, (-LX / 2 - 6.0 - i * 2.4, rng.uniform(-0.5, 0.5), 0.1), (2.0, 2.0, 0.3), tom(PEDRA, rng.uniform(0.9, 1.1)),
               giro=rng.uniform(0, 90), chanfro=0.12, tremor=0.1)
     return dict(medidas="15 x 12 x 15 studs (com a chaminé)", porta="fechada (sem interior)", interior="não tem (trancado)",
-                cam=dict(frente=((-30, -24, 14), (-2, 0, 5)), tras=((26, 22, 16), (0, 0, 5)), detalhe=((-17, -6, 6.5), (-7, 0, 5.5))),
+                cam=dict(frente=((-30, -24, 14), (-2, 0, 5)), tras=((26, 22, 16), (0, 0, 5)), detalhe=((-27, -12, 8.5), (-7, 0, 5.0))),
                 corte=None)
 
 
@@ -957,7 +964,7 @@ def cena(luzes_pontos):
     c.collection.objects.link(sol)
     for i, p in enumerate(luzes_pontos):
         lz = bpy.data.objects.new(f"Luz{i}", bpy.data.lights.new(f"Luz{i}", "POINT"))
-        lz.data.energy = 550
+        lz.data.energy = 900
         lz.data.color = (1.0, 0.72, 0.42)
         lz.data.shadow_soft_size = 0.4
         lz.location = p

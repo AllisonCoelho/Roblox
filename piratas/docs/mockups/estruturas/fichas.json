@@ -1,0 +1,38 @@
+{
+ "virado": {
+  "titulo": "Casco Virado",
+  "tris": {
+   "Casco": 14952,
+   "Interior": 11952,
+   "Aderecos": 2308,
+   "Vidros": 416
+  },
+  "medidas": "40 x 18 x 13 studs (sem a proa enrolada)",
+  "porta": "4.6 x 7.8 studs",
+  "interior": "1 cômodo: fogão, mesa, rede, baú, prateleiras, redes de pesca"
+ },
+ "popa": {
+  "titulo": "Casa da Popa",
+  "tris": {
+   "Casco": 7132,
+   "Conves": 17756,
+   "Interior": 13472,
+   "Aderecos": 4732,
+   "Vidros": 740
+  },
+  "medidas": "34 x 20 x 33 studs (com o mastro)",
+  "porta": "4.4 x 7.6 studs",
+  "interior": "térreo (mesa de 6 lugares, fogão, armário) + escada + camarote (cama, escrivaninha, baú)"
+ },
+ "barraco": {
+  "titulo": "Barraco de Remendos",
+  "tris": {
+   "Casco": 5992,
+   "Aderecos": 888,
+   "Vidros": 88
+  },
+  "medidas": "15 x 12 x 15 studs (com a chaminé)",
+  "porta": "fechada (sem interior)",
+  "interior": "não tem (trancado)"
+ }
+}

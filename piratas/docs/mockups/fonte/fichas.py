@@ -27,9 +27,9 @@ def ficha(chave, info):
     vistas = [v for v in ("frente", "tras", "detalhe", "dentro", "corte") if os.path.exists(os.path.join(DIR, f"{chave}_{v}.jpg"))]
     W = 2000
     grande = Image.open(os.path.join(DIR, f"{chave}_{vistas[0]}.jpg")).resize((1300, 812))
-    peq = [Image.open(os.path.join(DIR, f"{chave}_{v}.jpg")).resize((640, 400)) for v in vistas[1:]]
+    peq = [Image.open(os.path.join(DIR, f"{chave}_{v}.jpg")).resize((600, 375)) for v in vistas[1:]]
     linhas = (len(peq) + 2) // 3
-    H = 140 + 812 + 40 + linhas * 450 + 40
+    H = 140 + 812 + 40 + linhas * 430 + 40
     o = Image.new("RGB", (W, H), PAPEL)
     d = ImageDraw.Draw(o)
     d.text((60, 40), info["titulo"], font=fonte(FONTE, 64), fill=TINTA)
@@ -57,10 +57,10 @@ def ficha(chave, info):
         d.text((x, y), f"{nome}: {n:,}".replace(",", ".") + limite, font=fonte(FONTE_T, 26), fill=TINTA)
         y += 34
     for i, (im, v) in enumerate(zip(peq, vistas[1:])):
-        px, py = 60 + (i % 3) * 640 + (i % 3) * 20, 140 + 812 + 40 + (i // 3) * 450
+        px, py = 60 + (i % 3) * 600 + (i % 3) * 40, 140 + 812 + 40 + (i // 3) * 430
         o.paste(im, (px, py))
-        d.rectangle((px - 2, py - 2, px + 642, py + 402), outline=TINTA, width=2)
-        d.text((px, py + 410), {"tras": "de trás", "detalhe": "detalhe", "dentro": "por dentro (da porta)", "corte": "em corte"}[v],
+        d.rectangle((px - 2, py - 2, px + 602, py + 377), outline=TINTA, width=2)
+        d.text((px, py + 385), {"tras": "de trás", "detalhe": "detalhe", "dentro": "por dentro (da porta)", "corte": "em corte"}[v],
                font=fonte(FONTE_T, 26), fill=TINTA)
     o.save(os.path.join(DIR, f"ficha_{chave}.jpg"), quality=88)
     print("ficha:", chave)
