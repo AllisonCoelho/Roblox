@@ -12,13 +12,15 @@ import bpy
 from mathutils import Vector
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-SAIDA = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "/tmp/passes"
+ARGS = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+SAIDA = ARGS[0] if ARGS else "/tmp/passes"
+VISTA = ARGS[1] if len(ARGS) > 1 else "porto"  # porto | cima
 os.makedirs(SAIDA, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=os.path.join(AQUI, "sucata.blend"))
 c = bpy.context.scene
 c.render.engine = "CYCLES"
 c.view_settings.view_transform = "Standard"
-c.render.resolution_x, c.render.resolution_y = 1200, 750
+c.render.resolution_x, c.render.resolution_y = (1200, 750) if VISTA == "porto" else (1500, 1256)
 c.render.image_settings.file_format = "PNG"
 
 w = bpy.data.worlds.new("Ceu")
@@ -33,7 +35,12 @@ cam = bpy.context.object
 cam.data.clip_end = 30000
 cam.data.lens = 30
 c.camera = cam
-de, para = Vector((-30, -1030, 70)), Vector((-230, -750, 12))
+if VISTA == "porto":
+    de, para = Vector((-30, -1030, 70)), Vector((-230, -750, 12))
+else:
+    de, para = Vector((0, 80, 6000)), Vector((0, 81, 0))
+    cam.data.type = "ORTHO"
+    cam.data.ortho_scale = 2900
 cam.location = de
 cam.rotation_euler = (para - de).to_track_quat("-Z", "Y").to_euler()
 
@@ -71,7 +78,7 @@ def distancia(nt):
     d = nt.nodes.new("ShaderNodeCameraData")
     m = nt.nodes.new("ShaderNodeMath")
     m.operation = "DIVIDE"
-    m.inputs[1].default_value = 3000
+    m.inputs[1].default_value = 3000 if VISTA == "porto" else 7000
     nt.links.new(d.outputs["View Distance"], m.inputs[0])
     return m.outputs["Value"]
 

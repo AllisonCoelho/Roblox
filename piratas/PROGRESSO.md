@@ -26,7 +26,8 @@ não consegue nadar.
 |---|---|
 | 0. Mockups do mapa (vista de cima, corte lateral, conceito das regiões) | feito |
 | 0b. Ilha Sucata modelada no Blender com o kit do Nexo (low-poly trabalhado) + renders | feito · **aguardando aprovação** |
-| 0d. Estética do jogo: 8 estilos testados na mesma vista (ver `docs/ESTETICA.md`) | feito · **aguardando escolha** |
+| 0d. Estética do jogo: 8 estilos testados na mesma vista (ver `docs/ESTETICA.md`) | feito · dono escolheu **Carta Náutica** |
+| 0e. Direção de arte "Diário do Cartógrafo" + telas-chave (ver `docs/DIRECAO_DE_ARTE.md`) | feito · **aguardando aprovação** |
 | 0c. Água animada (Mar do Fundo): ondas, espuma, Cascata, corrente; código Luau + prévia em vídeo | feito · **aguardando avaliação** (falta testar no Studio) |
 | 1. Projeto Rojo próprio + terreno em blocos de Sucata (tamanho e tempo de caminhada) | não começou |
 | 2. Regiões, uma por vez: Porto → Praia → Mata → Cidade → Espinhaço → Pé da Cascata | não começou |
