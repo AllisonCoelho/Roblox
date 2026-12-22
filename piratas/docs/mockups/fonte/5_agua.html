@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Mar do Fundo</title>
+<style>html,body{margin:0;background:#9fd3ee;overflow:hidden}canvas{display:block}
+#rot{position:absolute;left:14px;bottom:10px;font:600 15px Arial;color:#fff;background:#0007;padding:5px 10px;border-radius:8px}
+#tit{position:absolute;left:14px;top:12px;font:900 26px Arial;color:#fff;text-shadow:0 2px 6px #0008}</style></head><body>
+<canvas id="c"></canvas><div id="tit"></div><div id="rot">Prévia da água (WebGL, mesma matemática do Ondas.luau) · não é print do Roblox</div>
+<script src="profundidade.js"></script>
+<script>
+// ---- porta direta de piratas/src/shared/Agua/Ondas.luau
+const O={NIVEL:0,INC:0.55,
+VENTO:[{dx:.94,dz:.34,L:210,A:2.4,T:10.5},{dx:-.37,dz:.93,L:110,A:1.3,T:7},{dx:.8,dz:-.6,L:52,A:.6,T:4.6},{dx:-.98,dz:-.2,L:29,A:.3,T:3.2}],
+C:{x:0,z:-870,L:64,A:3.2,T:3.6,alc:520,esp:160},
+P:{raso:[.36,.86,.80],medio:[.12,.56,.76],fundo:[.06,.24,.50],nova:[.45,.92,.78],espuma:[.94,.98,1]}};
+const TAU=Math.PI*2,cl=(v,a,b)=>v<a?a:v>b?b:v;let AT=O.C.A;O.VENTO.forEach(o=>AT+=o.A);
+const raso=p=>p==null?1:.2+.8*cl(p/24,0,1);
+function desl(x,z,t,p){const r=raso(p);let ox=0,oy=0,oz=0;const n=O.VENTO.length;
+ for(const o of O.VENTO){const k=TAU/o.L,w=TAU/o.T,a=o.A*r,f=k*(o.dx*x+o.dz*z)-w*t,q=O.INC/(k*o.A*n),c=Math.cos(f);ox+=q*a*o.dx*c;oz+=q*a*o.dz*c;oy+=a*Math.sin(f)}
+ const C=O.C,rx=x-C.x,rz=z-C.z,d=Math.hypot(rx,rz);
+ if(d<C.alc&&d>1){const qd=1-d/C.alc,a=C.A*qd*qd*r,k=TAU/C.L,f=k*d-TAU/C.T*t,q=O.INC/(k*C.A*2),c=Math.cos(f);ox+=q*a*rx/d*c;oz+=q*a*rz/d*c;oy+=a*Math.sin(f)}
+ return [ox,oy,oz]}
+function espuma(x,z,t,dy,p){const cr=cl((dy/(AT*.55)-.62)*3,0,1);let co=0;
+ if(p!=null&&p<14){const fx=Math.sin(p*.55+t*1.7)*.5+.5;co=cl((1-p/14)*1.4,0,1)*(fx>.55?1:.25);if(p<2.5)co=1}
+ const C=O.C,d=Math.hypot(x-C.x,z-C.z);let ba=0;if(d<C.esp*1.6){const b=Math.sin(d*.12-t*2.4)*.5+.5;ba=cl(1-d/C.esp,0,1)+(b>.8?.5:0)}
+ return cl(Math.max(cr,co,ba),0,1)}
+const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+function cor(p,e,x,z){const P=O.P;const pr=p==null?80:p;let c=pr<10?mix(P.raso,P.medio,pr/10):mix(P.medio,P.fundo,cl((pr-10)/50,0,1));
+ const d=Math.hypot(x-O.C.x,z-O.C.z);c=mix(c,P.nova,cl(1-d/700,0,1)*.6);return mix(c,P.espuma,e)}
+// grade
+const G=PROF,H=(s,i)=>parseInt(s.substr(i*2,2),16);
+function amostra(s,x,z,fn){const fx=(x-G.x0)/G.passo,fz=(z-G.z0)/G.passo;if(fx<0||fz<0||fx>=G.colunas-1||fz>=G.linhas-1)return null;
+ const c=Math.floor(fx),r=Math.floor(fz),ux=fx-c,uz=fz-r,v=(cc,rr)=>fn(H(s,rr*G.colunas+cc));
+ const a=v(c,r)+(v(c+1,r)-v(c,r))*ux,b=v(c,r+1)+(v(c+1,r+1)-v(c,r+1))*ux;return a+(b-a)*uz}
+const prof=(x,z)=>amostra(G.dados,x,z,v=>v==255?0:v/2);
+const alt=(x,z)=>{const a=amostra(G.alt,x,z,v=>G.h0+v/255*(G.h1-G.h0));return a==null?-60:a};
+// ---- WebGL2
+const cv=document.getElementById('c'),W=innerWidth,Hh=innerHeight;cv.width=W;cv.height=Hh;
+const gl=cv.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true});
+const VS=`#version 300 es
+in vec3 p;in vec3 c;uniform mat4 m;flat out vec3 vc;out vec3 wp;void main(){vc=c;wp=p;gl_Position=m*vec4(p,1.);}`;
+const FS=`#version 300 es
+precision highp float;flat in vec3 vc;in vec3 wp;uniform vec3 cam;uniform float agua;out vec4 o;
+void main(){vec3 n=agua>1.5?vec3(0.,0.,1.):normalize(cross(dFdx(wp),dFdy(wp)));if(n.y<0.)n=-n;vec3 L=normalize(vec3(.45,.8,.35));
+float dif=max(dot(n,L),0.);vec3 V=normalize(cam-wp);vec3 h=normalize(L+V);float sp=pow(max(dot(n,h),0.),agua>.5&&agua<1.5?90.:20.)*(agua>.5&&agua<1.5?1.4:.08);
+float fres=agua>.5&&agua<1.5?pow(1.-max(dot(n,V),0.),3.)*.35:0.;
+vec3 col=vc*(.48+.62*dif)+vec3(1.,.97,.9)*sp+vec3(.75,.88,1.)*fres;
+float d=length(cam-wp);float f=clamp((d-900.)/2600.,0.,1.);col=mix(col,vec3(.62,.82,.93),f);o=vec4(col,1.);}`;
+function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+const U=n=>gl.getUniformLocation(pr,n),Ap=gl.getAttribLocation(pr,'p'),Ac=gl.getAttribLocation(pr,'c');
+function malha(nx,nz,cel,x0,z0){const idx=[];for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,c=a+nx+2,d=a+nx+1;
+ if((i+j)%2==0)idx.push(a,d,c,a,c,b);else idx.push(a,d,b,b,d,c)} // provoca: último vértice dá a cor
+ const n=(nx+1)*(nz+1);return {nx,nz,cel,x0,z0,n,pos:new Float32Array(n*3),col:new Float32Array(n*3),idx:new Uint32Array(idx),
+ bp:gl.createBuffer(),bc:gl.createBuffer(),bi:gl.createBuffer(),ok:false}}
+function enviar(m){gl.bindBuffer(gl.ARRAY_BUFFER,m.bp);gl.bufferData(gl.ARRAY_BUFFER,m.pos,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,m.bc);gl.bufferData(gl.ARRAY_BUFFER,m.col,gl.DYNAMIC_DRAW);
+ if(!m.ok){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.bi);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.idx,gl.STATIC_DRAW);m.ok=true}}
+function desenhar(m,agua){gl.uniform1f(U('agua'),agua);gl.bindBuffer(gl.ARRAY_BUFFER,m.bp);gl.enableVertexAttribArray(Ap);gl.vertexAttribPointer(Ap,3,gl.FLOAT,false,0,0);
+ gl.bindBuffer(gl.ARRAY_BUFFER,m.bc);gl.enableVertexAttribArray(Ac);gl.vertexAttribPointer(Ac,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.bi);gl.drawElements(gl.TRIANGLES,m.idx.length,gl.UNSIGNED_INT,0)}
+// ilha (do heightmap da Sucata), cores simples por altura
+const ilha=malha(174,149,16,G.x0,G.z0);
+for(let j=0;j<=149;j++)for(let i=0;i<=174;i++){const k=j*175+i,x=G.x0+i*16,z=G.z0+j*16;let h=alt(x,z);if(h<-40)h=-40;
+ ilha.pos.set([x,h,z],k*3);let c=h<2?[.93,.85,.62]:h<6?[.90,.82,.58]:h>110?[.55,.53,.52]:h>60?[.42,.56,.32]:[.40,.68,.30];
+ if(h<-1)c=[.80,.74,.55];const v=.94+((i*7+j*13)%5)*.02;ilha.col.set([c[0]*v,c[1]*v,c[2]*v],k*3)}
+enviar(ilha);
+// paredão e cascata simples (só para a referência da bacia)
+const par=malha(1,1,1,0,0);par.pos=new Float32Array([-1300,-10,-930,1300,-10,-930,-1300,880,-930,1300,880,-930]);par.col=new Float32Array([.40,.39,.37,.40,.39,.37,.55,.52,.48,.55,.52,.48]);par.idx=new Uint32Array([0,2,3,0,3,1]);par.n=4;enviar(par);
+const cas=malha(1,1,1,0,0);cas.pos=new Float32Array([-150,0,-905,150,0,-905,-150,880,-928,150,880,-928]);cas.col=new Float32Array([.85,.96,1,.85,.96,1,.75,.92,1,.75,.92,1]);cas.idx=new Uint32Array([0,2,3,0,3,1]);cas.n=4;enviar(cas);
+// água: grade que segue a câmera, como no jogo
+const CEL=10,N=150,BORDA=6,mar=malha(N,N,CEL,0,0),profs=new Array((N+1)*(N+1));let origem=null;
+function atualizarMar(cx,cz,t){const passo=CEL*2,ox=Math.round(cx/passo)*passo-N*CEL/2,oz=Math.round(cz/passo)*passo-N*CEL/2;
+ if(!origem||origem[0]!=ox||origem[1]!=oz){origem=[ox,oz];for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)profs[j*(N+1)+i]=prof(ox+i*CEL,oz+j*CEL)}
+ for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const k=j*(N+1)+i,x=ox+i*CEL,z=oz+j*CEL,p=profs[k],am=cl(Math.min(i,j,N-i,N-j)/BORDA,0,1);
+  const d=desl(x,z,t,p);const dy=d[1]*am;mar.pos[k*3]=x+d[0]*am;mar.pos[k*3+1]=am==0?O.NIVEL-AT-1:O.NIVEL+dy;mar.pos[k*3+2]=z+d[2]*am;
+  const c=cor(p,espuma(x,z,t,dy,p),x,z);mar.col[k*3]=c[0];mar.col[k*3+1]=c[1];mar.col[k*3+2]=c[2]}
+ enviar(mar)}
+// horizonte
+const hor=malha(1,1,1,0,0);hor.idx=new Uint32Array([0,2,3,0,3,1]);
+// câmera
+function olhar(e,a){const f=[a[0]-e[0],a[1]-e[1],a[2]-e[2]],l=Math.hypot(...f);f[0]/=l;f[1]/=l;f[2]/=l;
+ let s=[f[1]*0-f[2]*1,f[2]*0-f[0]*0,f[0]*1-f[1]*0];const ls=Math.hypot(...s);s=s.map(v=>v/ls);const u=[s[1]*f[2]-s[2]*f[1],s[2]*f[0]-s[0]*f[2],s[0]*f[1]-s[1]*f[0]];
+ return [s[0],u[0],-f[0],0,s[1],u[1],-f[1],0,s[2],u[2],-f[2],0,-(s[0]*e[0]+s[1]*e[1]+s[2]*e[2]),-(u[0]*e[0]+u[1]*e[1]+u[2]*e[2]),f[0]*e[0]+f[1]*e[1]+f[2]*e[2],1]}
+function persp(fov,asp,n,fa){const f=1/Math.tan(fov/2);return [f/asp,0,0,0,0,f,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]}
+function mul(a,b){const r=new Array(16).fill(0);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)r[j*4+i]+=a[k*4+i]*b[j*4+k];return r}
+// cenas: cada uma com câmera e foco (coords do Roblox: x, y, z; ilha com z = -y do Blender)
+const CENAS=[
+ {nome:"Costa do Porto dos Caídos",de:[-420,38,1040],para:[-220,0,850],dur:6},
+ {nome:"Bacia do Pé da Cascata",de:[-230,150,-560],para:[0,0,-840],dur:6},
+ {nome:"Alto-mar",de:[1500,30,900],para:[1300,0,700],dur:5},
+ {nome:"Praia dos Destroços",de:[640,30,1020],para:[480,0,860],dur:5}];
+window.DURACAO=CENAS.reduce((s,c)=>s+c.dur,0);
+window.quadro=function(t){let acc=0,cena=CENAS[0],lt=0;for(const c of CENAS){if(t<acc+c.dur){cena=c;lt=t-acc;break}acc+=c.dur}
+ document.getElementById('tit').textContent=cena.nome;const a=lt/cena.dur*0.35,
+ e=[cena.para[0]+(cena.de[0]-cena.para[0])*Math.cos(a)-(cena.de[2]-cena.para[2])*Math.sin(a),cena.de[1],cena.para[2]+(cena.de[0]-cena.para[0])*Math.sin(a)+(cena.de[2]-cena.para[2])*Math.cos(a)];
+ atualizarMar(cena.para[0],cena.para[2],t);
+ hor.pos=new Float32Array([e[0]-9000,-AT-1,e[2]-9000,e[0]+9000,-AT-1,e[2]-9000,e[0]-9000,-AT-1,e[2]+9000,e[0]+9000,-AT-1,e[2]+9000]);const fc=O.P.fundo;hor.col=new Float32Array([...fc,...fc,...fc,...fc]);enviar(hor);
+ gl.viewport(0,0,W,Hh);gl.clearColor(.62,.82,.93,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+ gl.uniformMatrix4fv(U('m'),false,new Float32Array(mul(persp(0.95,W/Hh,2,9000),olhar(e,cena.para))));gl.uniform3fv(U('cam'),e);
+ desenhar(hor,1);desenhar(ilha,0);desenhar(par,2);desenhar(cas,2);desenhar(mar,1);gl.finish()};
+if(!navigator.webdriver){const t0=performance.now();(function loop(){quadro((performance.now()-t0)/1000%DURACAO);requestAnimationFrame(loop)})()}
+</script></body></html>

@@ -26,6 +26,7 @@ não consegue nadar.
 |---|---|
 | 0. Mockups do mapa (vista de cima, corte lateral, conceito das regiões) | feito |
 | 0b. Ilha Sucata modelada no Blender com o kit do Nexo (low-poly trabalhado) + renders | feito · **aguardando aprovação** |
+| 0c. Água animada (Mar do Fundo): ondas, espuma, Cascata, corrente; código Luau + prévia em vídeo | feito · **aguardando avaliação** (falta testar no Studio) |
 | 1. Projeto Rojo próprio + terreno em blocos de Sucata (tamanho e tempo de caminhada) | não começou |
 | 2. Regiões, uma por vez: Porto → Praia → Mata → Cidade → Espinhaço → Pé da Cascata | não começou |
 | 3. Desempenho: StreamingEnabled, peças reutilizáveis, teste no celular | não começou |
@@ -51,6 +52,11 @@ não consegue nadar.
   camada de jogo no padrão Blox Fruits / Vox Seas (hub, faixas de nível, NPC de missão,
   acampamentos, chefes) e um kit de peças por bioma.
 - Folha de comparação: `docs/mockups/4_comparacao_blox_vox.png`.
+
+## Água (etapa 0c)
+
+Ver `docs/AGUA.md`. Projeto Rojo próprio em `piratas/default.project.json` (outro place; a CI da
+raiz não publica). Testes: `luau piratas/testes/agua.luau`.
 
 ## Medidas propostas da ilha Sucata
 

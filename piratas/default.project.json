@@ -1,0 +1,28 @@
+{
+  "name": "Piratas",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Piratas": {
+        "$path": "src/shared"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Piratas": {
+          "$path": "src/client"
+        }
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "Future"
+      }
+    }
+  }
+}
