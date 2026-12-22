@@ -25,19 +25,40 @@ def fonte(caminho, tam):
 
 def ficha(chave, info):
     vistas = [v for v in ("frente", "tras", "detalhe", "dentro", "corte") if os.path.exists(os.path.join(DIR, f"{chave}_{v}.jpg"))]
+    if not vistas:
+        print("sem renders:", chave)
+        return
     W = 2000
     grande = Image.open(os.path.join(DIR, f"{chave}_{vistas[0]}.jpg")).resize((1300, 812))
     peq = [Image.open(os.path.join(DIR, f"{chave}_{v}.jpg")).resize((600, 375)) for v in vistas[1:]]
     linhas = (len(peq) + 2) // 3
-    H = 140 + 812 + 40 + linhas * 430 + 40
+    d0 = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+    hist = []
+    if info.get("historia"):
+        linha = ""
+        for p in info["historia"].split():
+            if d0.textlength(linha + " " + p, font=fonte(FONTE_T, 30)) > W - 140:
+                hist.append(linha.strip())
+                linha = ""
+            linha += " " + p
+        hist.append(linha.strip())
+    faixa = (60 + len(hist) * 42 + 20) if hist else 0
+    H = 140 + 812 + 40 + faixa + linhas * 430 + 40
     o = Image.new("RGB", (W, H), PAPEL)
     d = ImageDraw.Draw(o)
+    if hist:
+        yh = 140 + 812 + 30
+        d.text((60, yh), "A história", font=fonte(FONTE, 34), fill=VERMELHO)
+        for i, l in enumerate(hist):
+            d.text((60, yh + 52 + i * 42), l, font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf", 30)
+                   if os.path.exists("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf") else fonte(FONTE_T, 30), fill=TINTA)
     d.text((60, 40), info["titulo"], font=fonte(FONTE, 64), fill=TINTA)
     d.text((W - 60, 66), "render do Blender — não é print do Roblox", font=fonte(FONTE_T, 26), fill=VERMELHO, anchor="ra")
     o.paste(grande, (60, 140))
     d.rectangle((58, 138, 1362, 954), outline=TINTA, width=3)
     x, y = 1400, 160
-    texto = [("Medidas", info["medidas"]), ("Porta", info["porta"]), ("Interior", info["interior"]), ("Triângulos", "")]
+    texto = [
+        ("Medidas", info["medidas"]), ("Acesso" if info.get("historia") else "Porta", info["porta"]), ("Interior", info["interior"]), ("Triângulos", "")]
     for rot, val in texto:
         d.text((x, y), rot, font=fonte(FONTE, 30), fill=VERMELHO)
         y += 42
@@ -57,10 +78,12 @@ def ficha(chave, info):
         d.text((x, y), f"{nome}: {n:,}".replace(",", ".") + limite, font=fonte(FONTE_T, 26), fill=TINTA)
         y += 34
     for i, (im, v) in enumerate(zip(peq, vistas[1:])):
-        px, py = 60 + (i % 3) * 600 + (i % 3) * 40, 140 + 812 + 40 + (i // 3) * 430
+        px, py = 60 + (i % 3) * 600 + (i % 3) * 40, 140 + 812 + 40 + faixa + (i // 3) * 430
         o.paste(im, (px, py))
         d.rectangle((px - 2, py - 2, px + 602, py + 377), outline=TINTA, width=2)
-        d.text((px, py + 385), {"tras": "de trás", "detalhe": "detalhe", "dentro": "por dentro (da porta)", "corte": "em corte"}[v],
+        nomes = {"tras": "de trás", "detalhe": "detalhe", "dentro": "por dentro (da porta)", "corte": "em corte"}
+        nomes.update(info.get("nomes_vistas", {}))
+        d.text((px, py + 385), nomes[v],
                font=fonte(FONTE_T, 26), fill=TINTA)
     o.save(os.path.join(DIR, f"ficha_{chave}.jpg"), quality=88)
     print("ficha:", chave)

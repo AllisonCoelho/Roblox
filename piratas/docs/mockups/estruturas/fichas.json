@@ -34,5 +34,58 @@
   "medidas": "15 x 12 x 15 studs (com a chaminé)",
   "porta": "fechada (sem interior)",
   "interior": "não tem (trancado)"
+ },
+ "farol": {
+  "titulo": "Farol da Vela Acesa",
+  "tris": {
+   "Torre": 9616,
+   "Topo": 10376,
+   "Interior": 5600,
+   "Aderecos": 14720,
+   "Vidros": 968
+  },
+  "historia": "O Farol da Vela Acesa foi erguido com pedras arrancadas da Cidade Afogada: dá para ver blocos azuis e um pedaço de coluna no meio do cinza. Numa noite de tempestade o faroleiro Bento subiu a escada em espiral para acender a luz e nunca mais desceu. O casaco dele ainda está no gancho e o diário está aberto na última página. A cama lá embaixo está arrumada e tem duas canecas na mesa. A luz nunca apagou: alguém ainda iça o óleo pelo moitão.",
+  "nomes_vistas": {},
+  "medidas": "torre de 18 studs de diâmetro x 60 de altura (com o cata-vento); casa de 14 x 10",
+  "porta": "torre 4,6 x 7,4; casa 4,6 x 7,0 studs",
+  "interior": "escada em espiral (degraus de 1,1) até a sala de vigia; casa do faroleiro com cama, mesa e lareira"
+ },
+ "espinhaco": {
+  "titulo": "Cume do Espinhaço",
+  "tris": {
+   "Rocha": 15196,
+   "RochaAlta": 11808,
+   "Ossos": 5020,
+   "Trilha": 18384,
+   "RochaLeste": 13124,
+   "Agulha": 8352,
+   "Vidros": 44
+  },
+  "historia": "Na Grande Quebra uma criatura do Fundo, do tamanho de uma ilha, caiu do mar de cima. O corpo virou pedra e a espinha virou o Espinhaço. Quem sobe a trilha pisa nas vértebras. Os mineiros descobriram que o osso velho vale ouro no Porto: abriram uma mina no pé da montanha, seguindo uma costela para dentro, riscaram na entrada quantos carrinhos tiraram e foram embora com pressa, largando o carrinho cheio. A ponte de corda leva à Agulha, onde fica o mirante do farol.",
+  "nomes_vistas": {
+   "dentro": "ponte de corda e mirante"
+  },
+  "medidas": "164 x 84 studs; cume a 52 studs, vértebras até 72; Agulha com mirante a 48",
+  "porta": "trilha de 3,4 de largura; ponte de corda de 52 studs; boca da mina 7 x 8",
+  "interior": "mina só na entrada (escura); mirante no alto da Agulha"
+ },
+ "lagoa": {
+  "titulo": "Lagoa dos Afogados",
+  "tris": {
+   "Palafitas": 14000,
+   "CasaMergulhador": 2288,
+   "Interior": 1056,
+   "Aderecos": 12368,
+   "Fundo": 5984,
+   "Agua": 1152,
+   "Vidros": 852
+  },
+  "historia": "Antes da água subir, aqui era a Vila dos Lenhadores. Numa noite a cascata encheu o vale e a vila afundou inteira. Os telhados ainda estão lá embaixo, e a torre do sino ficou com a cabeça para fora. Quando a maré da cascata chega, o sino toca sozinho. Os teimosos não foram embora: fizeram palafitas em cima dos próprios telhados. O Mergulhador ainda desce de capacete de latão para buscar o que ficou, e o guindaste dele tem um baú pendurado na metade do caminho. A placa avisa: NÃO NADE, O SINO PUXA.",
+  "nomes_vistas": {
+   "corte": "sem a água: a vila afundada"
+  },
+  "medidas": "lagoa de 116 x 88 studs, 9 de fundo; torre do sino até 22 acima da água",
+  "porta": "passarela de 3,6 de largura; casa do Mergulhador 4,6 x 7,6 studs",
+  "interior": "casa do Mergulhador (capacete de latão, bomba de ar, rede, o quadro e o relógio da vila)"
  }
 }

@@ -1,7 +1,12 @@
 # Estruturas: modeladas à parte, com detalhe
 
 Padrão pedido pelo dono: **toda estrutura é feita sozinha antes de ir para o mapa.** Assim dá
-para caprichar no detalhe, aprovar pela ficha e depois só posicionar no mapa.
+para caprichar no detalhe, aprovar pela ficha e depois só posicionar no mapa. Isso vale para
+casas e também para os marcos de fora: montanha, farol, lago, ruína, ponte, navio...
+
+**Toda estrutura conta uma história.** Antes de modelar, ela ganha um parágrafo: quem fez, o
+que aconteceu ali e o que ficou para trás. Cada detalhe do modelo tem que servir a essa
+história (o diário aberto, a caneca a mais, o sino que ainda toca). O texto vai na ficha.
 
 ## Fluxo
 
@@ -53,3 +58,28 @@ para caprichar no detalhe, aprovar pela ficha e depois só posicionar no mapa.
 
 Gerar de novo: `<python com bpy> piratas/assets/blender/estruturas_porto.py [--so=virado]` e
 depois `python3 piratas/docs/mockups/fonte/fichas.py`.
+
+## Marcos do mapa (refazer à parte, com história)
+
+Os marcos do mapa hoje são rascunhos montados direto em `gerar_sucata.py`. Cada um vai ser
+refeito em `assets/blender/estruturas_marcos.py` e só depois volta para o mapa.
+
+| Marco | Região | História (resumo) | Situação |
+|---|---|---|---|
+| **Farol da Vela Acesa** | Espinhaço | O faroleiro subiu numa noite de tempestade e nunca desceu, mas a luz continua acesa | **lote 1 · fichas prontas, aguardando aprovação** |
+| **Cume do Espinhaço** | Espinhaço | A montanha é a espinha de uma criatura do Fundo que caiu na Grande Quebra; mineiros raspam os ossos | **lote 1 · fichas prontas, aguardando aprovação** |
+| **Lagoa dos Afogados** | Mata | Uma vila afundou quando a água subiu; os teimosos moram em palafitas em cima dos próprios telhados | **lote 1 · fichas prontas, aguardando aprovação** |
+| Costelas do Gigante (navio-baleia) + mastro cravado | Praia | — | lote 2 |
+| Naufrágio partido em dois | Costa NO | — | lote 2 |
+| Acampamento de pescadores + barcos | Costa O | — | lote 2 |
+| Bateria de canhões | Costa L | — | lote 2 |
+| Rei sem Cabeça (estátua) | Cidade Afogada | — | lote 3 |
+| Palácio Caído (de lado, com cúpula) | Cidade Afogada | — | lote 3 |
+| Arcos e colunas afogadas | Cidade Afogada | — | lote 3 |
+| Capela em ruínas | borda da Mata | — | lote 3 |
+| Árvore Torta (1ª fruta) | Mata | — | lote 3 |
+| Elevador do Cobrador + cabine do pedágio | Pé da Cascata | — | lote 4 |
+| Arena da bacia | Pé da Cascata | — | lote 4 |
+| Moinho, torre de vigia, âncora gigante | entre regiões | — | lote 4 |
+| Monte de Sucata | centro | — | lote 4 |
+| Pontes do Rio Caído, placas, caverna | trilhas | — | lote 4 |
