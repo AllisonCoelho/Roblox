@@ -119,8 +119,8 @@ def borrar(x, m, r=3):
     return caixa_(x * mf) / np.maximum(caixa_(mf), 1e-3)
 
 
-def mascara_miudos(obj, res, limite=2.6):
-    """Pixels da UV das ilhas pequenas (letra, pote, vela, prego): menores que a hachura, elas só ficariam riscadas."""
+def mascara_miudos(obj, res, limite=2.6, tabua=9.0):
+    """Pixels da UV das ilhas pequenas (letra, pote, vela, prego) e das tábuas finas (placas): nelas a hachura só atrapalha."""
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     uv = bm.loops.layers.uv.active
@@ -139,8 +139,15 @@ def mascara_miudos(obj, res, limite=2.6):
                 if w not in visto:
                     visto.add(w)
                     pilha.append(w)
-        if max(max(c[i] for c in ilha) - min(c[i] for c in ilha) for i in range(3)) > limite:
-            continue
+        maior = max(max(c[i] for c in ilha) - min(c[i] for c in ilha) for i in range(3))
+        if maior > limite:
+            if maior > tabua:
+                continue
+            a_ = sum(f.calc_area() for f in faces)
+            o = ilha[0]
+            vol = abs(sum((f.verts[0].co - o).dot((f.verts[i].co - o).cross(f.verts[i + 1].co - o)) for f in faces for i in range(1, len(f.verts) - 1))) / 6
+            if 2 * vol / max(a_, 1e-6) > 0.36:  # volume / área mede a finura, qualquer que seja a inclinação
+                continue
         for f in faces:
             p = [(l[uv].uv.x * res, l[uv].uv.y * res) for l in f.loops]
             for i in range(1, len(p) - 1):
