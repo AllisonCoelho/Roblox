@@ -79,10 +79,10 @@ terreno da ilha. `Agua` e `Previa*` nem vão no FBX.
 | **Farol da Vela Acesa** | Espinhaço | O faroleiro subiu numa noite de tempestade e nunca desceu, mas a luz continua acesa | lote 1 · **aprovado** |
 | **Cume do Espinhaço** | Espinhaço | A montanha é a espinha de uma criatura do Fundo que caiu na Grande Quebra; mineiros raspam os ossos | lote 1 · **aprovado** |
 | **Lagoa dos Afogados** | Mata | Uma vila afundou quando a água subiu; os teimosos moram em palafitas em cima dos próprios telhados | lote 1 · **aprovado** |
-| **Costelas do Gigante** (o baleeiro Baleia-Mãe) + mastro cravado | Praia | O Porto foi feito com as tábuas dela; quem sobrevive prega o nome no pé do mastro | **lote 2 · fichas prontas, aguardando aprovação** |
-| **Naufrágio da Rainha das Marés** | Costa NO | O galeão não pagou o pedágio do Cobrador e foi partido em dois; o mastro caído virou ponte | **lote 2 · fichas prontas, aguardando aprovação** |
-| **Acampamento da família Anzol** + Rede do Céu | Costa O | Eles pescam o que cai do mar de cima e anotam tudo no quadro da cabana | **lote 2 · fichas prontas, aguardando aprovação** |
-| **Bateria do Leste** | Costa L | Alguém virou um canhão contra o Elevador do Cobrador e atirou; o forte foi largado no mesmo dia | **lote 2 · fichas prontas, aguardando aprovação** |
+| **Costelas do Gigante** (o baleeiro Baleia-Mãe) + mastro cravado | Praia | O Porto foi feito com as tábuas dela; quem sobrevive prega o nome no pé do mastro | lote 2 · **aprovado** |
+| **Naufrágio da Rainha das Marés** | Costa NO | O galeão não pagou o pedágio do Cobrador e foi partido em dois; o mastro caído virou ponte | lote 2 · **aprovado** |
+| **Acampamento da família Anzol** + Rede do Céu | Costa O | Eles pescam o que cai do mar de cima e anotam tudo no quadro da cabana | lote 2 · **aprovado** |
+| **Bateria do Leste** | Costa L | Alguém virou um canhão contra o Elevador do Cobrador e atirou; o forte foi largado no mesmo dia | lote 2 · **aprovado** |
 | Rei sem Cabeça (estátua) | Cidade Afogada | — | lote 3 |
 | Palácio Caído (de lado, com cúpula) | Cidade Afogada | — | lote 3 |
 | Arcos e colunas afogadas | Cidade Afogada | — | lote 3 |

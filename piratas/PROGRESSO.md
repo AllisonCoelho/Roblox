@@ -37,10 +37,11 @@ não consegue nadar.
 | 0e. Direção de arte "Diário do Cartógrafo" + telas-chave (ver `docs/DIRECAO_DE_ARTE.md`) | feito · **aprovada** (falta o nome do narrador) |
 | 0f. Teste da gravura em 4 peças do Porto: textura assada, contorno, troca lápis → tinta (ver `docs/GRAVURA_TESTE.md`) | feito · **aguardando teste no Studio** |
 | 0c. Água animada (Mar do Fundo): ondas, espuma, Cascata, corrente; código Luau + prévia em vídeo | feito · **aguardando avaliação** (falta testar no Studio) |
-| 0g. Casas do Porto modeladas à parte, com interior (ver `docs/ESTRUTURAS.md`): Casco Virado, Casa da Popa, Barraco de Remendos | feito · **aguardando aprovação das fichas** |
+| 0g. Casas do Porto modeladas à parte, com interior (ver `docs/ESTRUTURAS.md`): Casco Virado, Casa da Popa, Barraco de Remendos | feito · aguardando teste no Studio |
 | 0h. Marcos do mapa refeitos à parte, cada um com uma história (lote 1: Farol da Vela Acesa, Cume do Espinhaço, Lagoa dos Afogados) — `assets/blender/estruturas_marcos.py` | feito · **lote 1 aprovado** |
-| 0h-2. Lote 2 de marcos, com detalhe bem maior: Costelas do Gigante, Naufrágio da Rainha das Marés, Acampamento da família Anzol, Bateria do Leste — `assets/blender/estruturas_lote2.py` + `detalhes.py` | feito, já com gravura · **aguardando aprovação das fichas** · lotes 3–4 a seguir |
+| 0h-2. Lote 2 de marcos, com detalhe bem maior: Costelas do Gigante, Naufrágio da Rainha das Marés, Acampamento da família Anzol, Bateria do Leste — `assets/blender/estruturas_lote2.py` + `detalhes.py` | feito, já com gravura · **lote 2 aprovado** · lote 3 em andamento |
 | 0i. Gravura Carta Náutica em tudo: as 10 estruturas assadas (FBX com Pintado/Esboço/Contorno em `assets/roblox/estruturas_gravura/`) e prévia da ilha inteira gravada (ver `docs/GRAVURA_ESTRUTURAS.md`) | feito · **aguardando aprovação e teste no Studio** |
+| 0j. Roteiro de teste no Studio para o Claude do PC (`docs/TESTE_NO_STUDIO.md`) + preparador dos FBX (`ferramentas/Preparar.luau`) | pronto · **pode testar** |
 | 1. Projeto Rojo próprio + terreno em blocos de Sucata (tamanho e tempo de caminhada) | não começou |
 | 2. Regiões, uma por vez: Porto → Praia → Mata → Cidade → Espinhaço → Pé da Cascata | não começou |
 | 3. Desempenho: StreamingEnabled, peças reutilizáveis, teste no celular | não começou |

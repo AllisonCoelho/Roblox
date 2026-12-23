@@ -22,6 +22,27 @@ function Revelacao.deveRevelar(distancia: number, jaRevelada: boolean): boolean
 	return not jaRevelada and distancia <= Revelacao.RAIO
 end
 
+-- Distância de um ponto até uma caixa (0 = dentro). Recebe o ponto já no espaço da caixa e a meia
+-- medida dela. Uma estrutura de 200 studs pinta quando o jogador chega na beirada, não no centro.
+function Revelacao.distanciaCaixa(
+	px: number,
+	py: number,
+	pz: number,
+	mx: number,
+	my: number,
+	mz: number
+): number
+	local dx = math.max(math.abs(px) - mx, 0)
+	local dy = math.max(math.abs(py) - my, 0)
+	local dz = math.max(math.abs(pz) - mz, 0)
+	return math.sqrt(dx * dx + dy * dy + dz * dz)
+end
+
+-- Nome da peça sem o papel no fim: "virado_Interior_Pintado" -> "virado_Interior"
+function Revelacao.base(nomeDaParte: string): string
+	return (string.gsub(nomeDaParte, "_%a+$", ""))
+end
+
 -- Atraso pela distância: peças mais perto pintam primeiro.
 function Revelacao.atraso(distancia: number): number
 	local f = math.clamp(distancia / Revelacao.RAIO, 0, 1)

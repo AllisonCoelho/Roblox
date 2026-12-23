@@ -27,7 +27,7 @@ Esquerda = esboço a lápis (como a peça nasce); direita = pintada (depois que 
   abrir buraco. Depois de pintada, a peça não volta a ser lápis.
 - **Luz de papel** em `default.project.json`: sol fraco, ambiente alto, `ColorCorrection`
   sépia (`PapelSepia`) e `Atmosphere` cor de papel (`NevoaDePapel`).
-- Testes: `luau piratas/testes/gravura.luau` (319 testes, 0 falhas).
+- Testes: `luau piratas/testes/gravura.luau` (326 testes, 0 falhas).
 
 ## Arquivos para importar (`assets/roblox/gravura_teste/`)
 
@@ -40,6 +40,8 @@ Esquerda = esboço a lápis (como a peça nasce); direita = pintada (depois que 
 
 As texturas vão embutidas no FBX e também soltas (`*_pintado.png`, `*_esboco.png`), caso o
 importador não as pegue.
+
+> O roteiro completo e atualizado, com as estruturas de verdade, está em `TESTE_NO_STUDIO.md`.
 
 ## Passo a passo no Studio (dono)
 

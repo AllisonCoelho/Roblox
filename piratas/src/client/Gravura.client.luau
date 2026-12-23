@@ -5,6 +5,8 @@
 --   <Nome>_Esboco   textura a lápis (aparece de começo)
 --   <Nome>_Pintado  textura aquarela + nanquim
 --   <Nome>_Contorno casca invertida escura (sem textura)
+-- Uma estrutura inteira pode ser um Model só, com várias peças. Interior e chão vêm sem _Esboco:
+-- a versão pintada deles aparece desde o começo e é ela que colide.
 -- Atributo opcional "JaRevelada" = true na peça para começar pintada.
 
 local CollectionService = game:GetService("CollectionService")
@@ -21,6 +23,8 @@ type Peca = {
 	esboco: { BasePart },
 	pintado: { BasePart },
 	contorno: { BasePart },
+	caixa: CFrame?,
+	metade: Vector3,
 	revelada: boolean,
 	inicio: number?,
 }
@@ -40,13 +44,26 @@ local function aplicar(p: Peca, progresso: number)
 	end
 end
 
-local function centro(p: Peca): Vector3?
-	local raiz = p.raiz
-	if raiz:IsA("Model") then
-		return raiz:GetPivot().Position
+-- Distância do jogador até a caixa da estrutura (ela não anda, então a caixa é medida uma vez só).
+local function distancia(p: Peca, ponto: Vector3): number?
+	local caixa = p.caixa
+	if not caixa then
+		return nil
 	end
-	local qualquer = p.esboco[1] or p.pintado[1]
-	return if qualquer then qualquer.Position else nil
+	local l = caixa:PointToObjectSpace(ponto)
+	return Revelacao.distanciaCaixa(l.X, l.Y, l.Z, p.metade.X, p.metade.Y, p.metade.Z)
+end
+
+local function medir(raiz: Instance, p: Peca)
+	if raiz:IsA("Model") then
+		local caixa, tamanho = raiz:GetBoundingBox()
+		p.caixa, p.metade = caixa, tamanho / 2
+		return
+	end
+	local parte = p.esboco[1] or p.pintado[1]
+	if parte then
+		p.caixa, p.metade = parte.CFrame, parte.Size / 2
+	end
 end
 
 local function registrar(raiz: Instance)
@@ -55,14 +72,22 @@ local function registrar(raiz: Instance)
 		esboco = {},
 		pintado = {},
 		contorno = {},
+		caixa = nil,
+		metade = Vector3.zero,
 		revelada = raiz:GetAttribute("JaRevelada") == true,
 	}
+	local temEsboco: { [string]: boolean } = {}
+	for _, d in raiz:GetDescendants() do
+		if d:IsA("BasePart") and Revelacao.papel(d.Name) == "Esboco" then
+			temEsboco[Revelacao.base(d.Name)] = true
+		end
+	end
 	for _, d in raiz:GetDescendants() do
 		if d:IsA("BasePart") then
 			local papel = Revelacao.papel(d.Name)
 			if papel == "Esboco" then
 				table.insert(p.esboco, d)
-			elseif papel == "Pintado" then
+			elseif papel == "Pintado" and temEsboco[Revelacao.base(d.Name)] then
 				table.insert(p.pintado, d)
 			elseif papel == "Contorno" then
 				d.CastShadow = false
@@ -77,6 +102,7 @@ local function registrar(raiz: Instance)
 		parte.CanCollide = false -- quem colide é o esboço (fica sempre lá por baixo)
 		parte.CanQuery = false
 	end
+	medir(raiz, p)
 	aplicar(p, if p.revelada then 1 else 0)
 	pecas[raiz] = p
 end
@@ -114,9 +140,8 @@ RunService.Heartbeat:Connect(function(dt)
 		return
 	end
 	for _, p in pecas do
-		local c = centro(p)
-		if c then
-			local dist = (c - raizCorpo.Position).Magnitude
+		local dist = if p.revelada then nil else distancia(p, raizCorpo.Position)
+		if dist then
 			if Revelacao.deveRevelar(dist, p.revelada) then
 				p.revelada = true
 				p.inicio = agora + Revelacao.atraso(dist)

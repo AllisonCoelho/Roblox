@@ -7,6 +7,11 @@
         "$path": "src/shared"
       }
     },
+    "ServerStorage": {
+      "Ferramentas": {
+        "$path": "ferramentas"
+      }
+    },
     "StarterPlayer": {
       "StarterPlayerScripts": {
         "Piratas": {
