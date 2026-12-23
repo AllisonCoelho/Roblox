@@ -195,8 +195,8 @@ def tabua(bm, p0, p1, larg, esp, cor, up=Z, m=None, tiras=3, quebra=(0.0, 0.0), 
                 prego(bm, q + lado * s * larg * 0.28 + up * esp / 2, up, m=m)
 
 
-def torno(bm, perfil, lados, cor, m=None, var=0.05, giro=0.0, estrela=0.0):
-    """Peça torneada. perfil: [(raio, z)]. cor: tupla, lista por anel ou função(i, k, centro)."""
+def torno(bm, perfil, lados, cor, m=None, var=0.05, giro=0.0, estrela=0.0, tampas=True):
+    """Peça torneada. perfil: [(raio, z)]. cor: tupla, lista por anel ou função(i, k, centro). tampas=False deixa o miolo vazado."""
     vs, fs, cs = [], [], []
     for r, z in perfil:
         for k in range(lados):
@@ -213,7 +213,7 @@ def torno(bm, perfil, lados, cor, m=None, var=0.05, giro=0.0, estrela=0.0):
                 cor[min(i, len(cor) - 1)] if isinstance(cor, list) else cor)
             cs.append(tom(c, 1 + rng.uniform(-var, var)))
     for i in (0, len(perfil) - 1):
-        if perfil[i][0] > 0.02:
+        if tampas and perfil[i][0] > 0.02:
             fs.append(tuple(i * lados + k for k in range(lados)))
             c = cor(min(i, len(perfil) - 2), 0, Vector((0, 0, perfil[i][1]))) if callable(cor) else (cor[min(i, len(cor) - 1)] if isinstance(cor, list) else cor)
             cs.append(c)
