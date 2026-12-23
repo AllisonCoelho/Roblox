@@ -5,6 +5,7 @@
 # Modelos 3D do jogo (exportados do Studio) entram no Git
 !assets/**/*.rbxm
 !assets/**/*.rbxmx
+!piratas/assets/**/*.rbxm
 /dist/
 .env
 .env.*

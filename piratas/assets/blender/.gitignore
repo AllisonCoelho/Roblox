@@ -1,0 +1,4 @@
+# arquivos do Blender são gerados pelo gerar_sucata.py (não versionar)
+*.blend
+*.blend1
+cache_gravura/

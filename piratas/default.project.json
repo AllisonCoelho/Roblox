@@ -1,0 +1,90 @@
+{
+  "name": "Piratas",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Piratas": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "Piratas": {
+        "$path": "src/server"
+      }
+    },
+    "ServerStorage": {
+      "Ferramentas": {
+        "$path": "ferramentas"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Piratas": {
+          "$path": "src/client"
+        }
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true
+      },
+      "EstruturasTeste": {
+        "$path": {
+          "optional": "assets/roblox/vitrine.rbxm"
+        }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "Future",
+        "Brightness": 1.2,
+        "Ambient": [
+          0.62,
+          0.56,
+          0.46
+        ],
+        "OutdoorAmbient": [
+          0.78,
+          0.72,
+          0.6
+        ],
+        "EnvironmentDiffuseScale": 0.2,
+        "EnvironmentSpecularScale": 0,
+        "ShadowSoftness": 0.6,
+        "ClockTime": 14.5
+      },
+      "PapelSepia": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": {
+          "TintColor": [
+            1.0,
+            0.95,
+            0.84
+          ],
+          "Saturation": -0.2,
+          "Contrast": 0.06,
+          "Brightness": 0.02
+        }
+      },
+      "NevoaDePapel": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Color": [
+            0.93,
+            0.86,
+            0.7
+          ],
+          "Decay": [
+            0.82,
+            0.72,
+            0.55
+          ],
+          "Density": 0.32,
+          "Offset": 0.1,
+          "Haze": 1.6,
+          "Glare": 0
+        }
+      }
+    }
+  }
+}

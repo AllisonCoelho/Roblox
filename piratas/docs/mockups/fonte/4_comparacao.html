@@ -1,0 +1,60 @@
+<html><head><meta charset="utf-8"><style>
+body{margin:0;width:2400px;height:1340px;background:#0d1b2a;font-family:Arial,Helvetica,sans-serif;color:#e6eef6;display:flex}
+#mapa{position:relative;width:1600px;height:1340px;background:url(../blender/01_vista_de_cima.jpg)}
+.m{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-weight:900;border-radius:50%;box-shadow:0 0 0 3px #0d1b2a}
+.npc{width:30px;height:30px;background:#ffd84a;color:#3a2a00;font-size:22px}
+.campo{width:34px;height:34px;background:#e85d4a;color:#fff;font-size:16px}
+.chefe{width:40px;height:40px;background:#2a1030;color:#ff7aa8;font-size:22px;border:2px solid #ff7aa8}
+.loja{width:30px;height:30px;background:#4ab3ff;color:#06263f;font-size:16px}
+.spawn{width:34px;height:34px;background:#fff;color:#0d1b2a;font-size:18px}
+.nivel{position:absolute;transform:translate(-50%,-50%);background:#0d1b2acc;border:2px solid;border-radius:10px;padding:4px 10px;font-weight:900;font-size:17px;white-space:nowrap}
+.nivel small{display:block;font-weight:400;font-size:12px;color:#c9d6e3}
+#lado{width:800px;padding:28px 30px;box-sizing:border-box}
+h1{margin:0 0 6px;font-size:30px}h2{margin:22px 0 8px;font-size:19px;color:#ffd98a}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #26384d;padding:7px 6px;vertical-align:top;text-align:left}th{color:#9fe0d0}
+.leg span{display:inline-flex;align-items:center;gap:6px;margin-right:16px;font-size:14px}
+.leg i{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:13px}
+.p{font-size:14px;color:#c9d6e3;line-height:1.5}
+.rod{position:absolute;left:12px;bottom:8px;color:#fff;background:#0008;padding:3px 8px;border-radius:6px;font-size:13px}
+</style></head><body>
+<div id="mapa"></div>
+<div id="lado">
+<h1>Sucata × Blox Fruits / Vox Seas</h1>
+<div class="p">Engenharia reversa da estrutura dos mapas deles, aplicada à nossa ilha no nosso estilo low-poly. Cada região da Sucata funciona como uma "ilha" do Primeiro Mar deles.</div>
+<h2>O padrão deles → como ficou no nosso</h2>
+<table>
+<tr><th>Blox Fruits / Vox Seas</th><th>Sucata (nosso)</th></tr>
+<tr><td>Ilha inicial com spawn, cais e lojas (armas, frutas, barcos, espadachim/ferreiro)</td><td><b>Porto dos Caídos = hub</b>: praça de spawn com rosa dos ventos, 4 lojas (armas, frutas, barcos, ferreiro), cais e estaleiro</td></tr>
+<tr><td>Cada ilha tem faixa de nível (ex.: Jungle 15, Pirate Village 30, Desert 60)</td><td><b>Cada região tem faixa</b>: Praia 1–10 · Mata 10–25 · Cidade 25–45 · Espinhaço 45–70 · Pé da Cascata 70–90</td></tr>
+<tr><td>NPC de missão perto da entrada da ilha</td><td><b>Posto de missão com "!"</b> dourado e bandeira na cor da região</td></tr>
+<tr><td>2 grupos de inimigos em áreas abertas + 1 chefe</td><td><b>2 acampamentos em clareiras planas</b> (paliçada, barracas, fogueira) + <b>arena de chefe</b> por região</td></tr>
+<tr><td>Ordem de progressão em direção fixa (ilha após ilha)</td><td><b>Anel no sentido anti-horário</b>: Porto → Praia → Cidade → Espinhaço → Pé; a Mata é o desvio pelo oeste</td></tr>
+<tr><td>Marcos enormes visíveis do mar</td><td>Cascata, farol, mastro gigante, Monte de Sucata, cúpula do palácio, árvores gigantes</td></tr>
+<tr><td>Ilhas pequenas, viagem de barco entre elas</td><td>Uma ilha grande; regiões a 40–80 s andando, trilhas, pontes e rio (barco fica para depois)</td></tr>
+</table>
+<h2>Legenda</h2>
+<div class="leg"><span><i style="background:#fff;color:#0d1b2a">⚓</i>spawn</span><span><i style="background:#4ab3ff;color:#06263f">$</i>loja</span><span><i style="background:#ffd84a;color:#3a2a00">!</i>missão</span><span><i style="background:#e85d4a;color:#fff">⚔</i>acampamento</span><span><i style="background:#2a1030;color:#ff7aa8;border:2px solid #ff7aa8">☠</i>chefe</span></div>
+<h2>O que muda para jogar</h2>
+<div class="p">• Clareiras dos acampamentos ficam planas e livres de enfeites (espaço de luta).<br>• O hub concentra tudo do começo num raio de ~60 studs da praça.<br>• Frutas, combate e loja de verdade continuam para depois: aqui é só o lugar de cada coisa.</div>
+</div>
+<div class="rod">Render do Blender + anotações (HTML) · não é print do Roblox · mapas de Blox Fruits/Vox Seas não reproduzidos, só a estrutura</div>
+<script>
+const S=1600/2900, px=x=>800+x*S, py=y=>670-(y-81)*S;
+const R={porto:[-220,-780],praia:[470,-690],mata:[-660,-40],cidade:[720,80],espinhaco:[20,330],pe:[0,770]};
+const Z={praia:{n:"1-10",c:"#f2cc59",npc:[-90,60],campos:[[130,-60],[-170,-100]],chefe:[-40,-150],nome:"Praia dos Destroços",lbl:[0,120]},
+mata:{n:"10-25",c:"#5acc66",npc:[250,-200],campos:[[-150,130],[-90,-170]],chefe:[40,60],nome:"Mata Encharcada",lbl:[0,260]},
+cidade:{n:"25-45",c:"#59b3f2",npc:[-300,-40],campos:[[-210,260],[280,240]],chefe:[150,-130],nome:"Cidade Afogada",lbl:[0,330]},
+espinhaco:{n:"45-70",c:"#d9734d",npc:[-30,-290],campos:[[-230,60],[230,-80]],chefe:[0,0],nome:"Espinhaço",lbl:[-260,170]},
+pe:{n:"70-90",c:"#bf59d9",npc:[-150,-330],campos:[[-280,-170],[290,-260]],chefe:[0,-205],nome:"Pé da Cascata",lbl:[300,-40]}};
+const M=document.getElementById('mapa');
+function add(cls,x,y,t,extra){const d=document.createElement('div');d.className=cls;d.style.left=px(x)+'px';d.style.top=py(y)+'px';d.innerHTML=t;if(extra)Object.assign(d.style,extra);M.appendChild(d)}
+for(const k in Z){const z=Z[k],[cx,cy]=R[k];
+ add('m npc',cx+z.npc[0],cy+z.npc[1],'!');
+ z.campos.forEach(c=>add('m campo',cx+c[0],cy+c[1],'⚔'));
+ add('m chefe',cx+z.chefe[0],cy+z.chefe[1],'☠');
+ add('nivel',cx+z.lbl[0],cy+z.lbl[1],`${z.nome}<small>Nv ${z.n}</small>`,{borderColor:z.c,color:z.c});}
+const [ppx,ppy]=R.porto;
+add('m spawn',ppx,ppy+70,'⚓');
+[30,70,110,150].forEach(a=>{const r=a*Math.PI/180;add('m loja',ppx+Math.cos(r)*58*1.6,ppy+70+Math.sin(r)*58*1.6,'$')});
+add('nivel',ppx-40,ppy+230,'Porto dos Caídos<small>hub · spawn · lojas</small>',{borderColor:'#fff',color:'#fff'});
+</script></body></html>

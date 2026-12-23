@@ -26,3 +26,10 @@ Este repositório passa a hospedar **Despertar — Aura RNG**, em **Luau + Rojo 
 A `main` publica automaticamente **somente na experiência privada**. Antes do merge, revisão e CI verde. Antes do lançamento público, playtest real de RNG, índice, efeitos multiplayer, persistência, interface e rate limit.
 
 Ler `docs/despertar/README.md` antes de implementar o próximo recurso.
+
+## Jogo de piratas (`piratas/`)
+
+- Ler `piratas/PROGRESSO.md` antes de mexer.
+- Estruturas (casas, lojas, faróis, navios...) são sempre modeladas e renderizadas **à parte**,
+  com detalhe, e aprovadas pelo dono antes de entrar no mapa (`piratas/docs/ESTRUTURAS.md`).
+- A maioria das casas tem interior explorável (porta livre ≥ 4 × 7 studs).

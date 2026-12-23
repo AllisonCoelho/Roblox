@@ -1,0 +1,409 @@
+{
+ "virado": {
+  "titulo": "Casco Virado",
+  "tris": {
+   "Casco": 14952,
+   "Interior": 11952,
+   "Aderecos": 2308,
+   "Vidros": 416
+  },
+  "medidas": "40 x 18 x 13 studs (sem a proa enrolada)",
+  "porta": "4.6 x 7.8 studs",
+  "interior": "1 cômodo: fogão, mesa, rede, baú, prateleiras, redes de pesca"
+ },
+ "popa": {
+  "titulo": "Casa da Popa",
+  "tris": {
+   "Casco": 7132,
+   "Conves": 17756,
+   "Interior": 13472,
+   "Aderecos": 4732,
+   "Vidros": 740
+  },
+  "medidas": "34 x 20 x 33 studs (com o mastro)",
+  "porta": "4.4 x 7.6 studs",
+  "interior": "térreo (mesa de 6 lugares, fogão, armário) + escada + camarote (cama, escrivaninha, baú)"
+ },
+ "barraco": {
+  "titulo": "Barraco de Remendos",
+  "tris": {
+   "Casco": 5992,
+   "Aderecos": 888,
+   "Vidros": 88
+  },
+  "medidas": "15 x 12 x 15 studs (com a chaminé)",
+  "porta": "fechada (sem interior)",
+  "interior": "não tem (trancado)"
+ },
+ "farol": {
+  "titulo": "Farol da Vela Acesa",
+  "tris": {
+   "Torre": 9616,
+   "Topo": 10376,
+   "Interior": 5600,
+   "Aderecos": 14720,
+   "Vidros": 968
+  },
+  "historia": "O Farol da Vela Acesa foi erguido com pedras arrancadas da Cidade Afogada: dá para ver blocos azuis e um pedaço de coluna no meio do cinza. Numa noite de tempestade o faroleiro Bento subiu a escada em espiral para acender a luz e nunca mais desceu. O casaco dele ainda está no gancho e o diário está aberto na última página. A cama lá embaixo está arrumada e tem duas canecas na mesa. A luz nunca apagou: alguém ainda iça o óleo pelo moitão.",
+  "nomes_vistas": {},
+  "medidas": "torre de 18 studs de diâmetro x 60 de altura (com o cata-vento); casa de 14 x 10",
+  "porta": "torre 4,6 x 7,4; casa 4,6 x 7,0 studs",
+  "interior": "escada em espiral (degraus de 1,1) até a sala de vigia; casa do faroleiro com cama, mesa e lareira"
+ },
+ "espinhaco": {
+  "titulo": "Cume do Espinhaço",
+  "tris": {
+   "Rocha": 15196,
+   "RochaAlta": 11808,
+   "Ossos": 5020,
+   "Trilha": 18384,
+   "RochaLeste": 13124,
+   "Agulha": 8352,
+   "Vidros": 44
+  },
+  "historia": "Na Grande Quebra uma criatura do Fundo, do tamanho de uma ilha, caiu do mar de cima. O corpo virou pedra e a espinha virou o Espinhaço. Quem sobe a trilha pisa nas vértebras. Os mineiros descobriram que o osso velho vale ouro no Porto: abriram uma mina no pé da montanha, seguindo uma costela para dentro, riscaram na entrada quantos carrinhos tiraram e foram embora com pressa, largando o carrinho cheio. A ponte de corda leva à Agulha, onde fica o mirante do farol.",
+  "nomes_vistas": {
+   "dentro": "ponte de corda e mirante"
+  },
+  "medidas": "164 x 84 studs; cume a 52 studs, vértebras até 72; Agulha com mirante a 48",
+  "porta": "trilha de 3,4 de largura; ponte de corda de 52 studs; boca da mina 7 x 8",
+  "interior": "mina só na entrada (escura); mirante no alto da Agulha"
+ },
+ "lagoa": {
+  "titulo": "Lagoa dos Afogados",
+  "tris": {
+   "Palafitas": 14000,
+   "CasaMergulhador": 2288,
+   "Interior": 1056,
+   "Aderecos": 12368,
+   "Fundo": 5984,
+   "Agua": 1152,
+   "Vidros": 852
+  },
+  "historia": "Antes da água subir, aqui era a Vila dos Lenhadores. Numa noite a cascata encheu o vale e a vila afundou inteira. Os telhados ainda estão lá embaixo, e a torre do sino ficou com a cabeça para fora. Quando a maré da cascata chega, o sino toca sozinho. Os teimosos não foram embora: fizeram palafitas em cima dos próprios telhados. O Mergulhador ainda desce de capacete de latão para buscar o que ficou, e o guindaste dele tem um baú pendurado na metade do caminho. A placa avisa: NÃO NADE, O SINO PUXA.",
+  "nomes_vistas": {
+   "corte": "sem a água: a vila afundada"
+  },
+  "medidas": "lagoa de 116 x 88 studs, 9 de fundo; torre do sino até 22 acima da água",
+  "porta": "passarela de 3,6 de largura; casa do Mergulhador 4,6 x 7,6 studs",
+  "interior": "casa do Mergulhador (capacete de latão, bomba de ar, rede, o quadro e o relógio da vila)"
+ },
+ "costelas": {
+  "titulo": "Costelas do Gigante",
+  "tris": {
+   "Areia": 13824,
+   "Costelas": 6004,
+   "CostelasProa": 5088,
+   "Casco": 9614,
+   "Conves": 4186,
+   "Carranca": 1876,
+   "Popa": 3220,
+   "Aderecos": 4794,
+   "Acampamento": 12509,
+   "Ancora": 2936,
+   "Mastro": 11920,
+   "Velame": 5574,
+   "Praia": 14397,
+   "Agua": 1352,
+   "PreviaFundo": 2,
+   "Vidros": 276
+  },
+  "historia": "A Baleia-Mãe era um baleeiro tão grande que a tripulação morava dentro dele. Caiu do mar de cima na Grande Quebra e encalhou nesta praia. O Porto dos Caídos foi feito com as tábuas dela: quase toda casa do Porto tem uma. Sobraram as costelas, a carranca de baleia e o mastro grande, cravado na areia como uma lança. Quem chega à ilha dorme entre as costelas e risca os dias numa delas. Quem sobrevive e vai embora prega o nome no pé do mastro.",
+  "nomes_vistas": {
+   "detalhe": "o acampamento entre as costelas",
+   "popa": "a popa e a placa com o nome",
+   "proa": "a carranca e a âncora",
+   "nomes": "os nomes de quem sobreviveu",
+   "dentro": "do cesto da gávea"
+  },
+  "medidas": "112 x 44 studs, costelas até 28 de altura; mastro de 98 studs com cesto a 70",
+  "porta": "aberto: entra-se entre as costelas; escada de corda até o convés da popa e enxárcias até o cesto da gávea",
+  "interior": "acampamento (lona, redes, fogueira, mesa com mapa, baú desenterrado, dias riscados) e o dormitório no convés da popa"
+ },
+ "naufragio": {
+  "titulo": "Naufrágio da Rainha das Marés",
+  "tris": {
+   "ProaConves": 13266,
+   "Proa": 8088,
+   "Porao": 16236,
+   "Ornamentos": 2555,
+   "Velame": 5360,
+   "Aderecos": 18437,
+   "PopaConves": 8054,
+   "Popa": 8322,
+   "Castelo": 13255,
+   "Interior": 8595,
+   "MastroPonte": 6984,
+   "Rochedos": 2880,
+   "RochedosFora": 3840,
+   "Fundo": 6656,
+   "Bote": 3084,
+   "Agua": 1352,
+   "PreviaFundo": 2,
+   "Vidros": 235
+  },
+  "historia": "A Rainha das Marés era um galeão mercante que tentou passar pelo Pé da Cascata sem pagar o pedágio do Cobrador. Fugiu de noite, bateu nos rochedos e partiu em dois. A proa ficou presa nas pedras e a popa afundou até a metade. O mastro grande caiu por cima das duas e virou ponte. Na cabine do capitão, torta, o recibo do pedágio continua pregado na parede: NÃO PAGO. As caixas de chá e a louça ainda boiam na enseada, e alguém deixou um bote amarrado na popa, com o lampião aceso.",
+  "nomes_vistas": {
+   "detalhe": "o rombo: os dois conveses à mostra",
+   "popa": "a galeria da popa",
+   "carranca": "a rainha na proa",
+   "dentro": "a cabine do capitão"
+  },
+  "medidas": "galeão de 84 x 25 studs partido em dois; proa sobre os rochedos, popa meio afundada; mezena de 33",
+  "porta": "cabine do capitão 4,8 x 7,4 studs; escada de corda pelo bote; o mastro caído liga as duas metades",
+  "interior": "cabine do capitão, torta: mapa, beliche, baú aberto, estante, retrato e o recibo do pedágio NÃO PAGO; porão à mostra na proa"
+ },
+ "acampamento": {
+  "titulo": "Acampamento da família Anzol",
+  "tris": {
+   "CabanaGrande": 12992,
+   "Interior": 13845,
+   "Areia": 11760,
+   "Varanda": 3544,
+   "CabanasPequenas": 18528,
+   "RedeDoCeu": 12864,
+   "CaiuDoCeu": 4237,
+   "Vigia": 7064,
+   "Trabalho": 12854,
+   "Defumadouro": 3364,
+   "PreviaFumaca": 480,
+   "Barcos": 9079,
+   "Quintal": 10213,
+   "Pier": 5078,
+   "Praia": 15425,
+   "Agua": 1352,
+   "PreviaFundo": 2,
+   "Vidros": 550
+  },
+  "historia": "A família Anzol pesca no mar de baixo e no de cima. Do céu sempre cai alguma coisa: peixe, carga, gente. Por isso eles armaram uma rede enorme virada para o alto, a Rede do Céu, e anotam no quadro da cabana tudo o que cai nela. O tio Zé caiu na rede numa sexta e ficou para o jantar; mora lá até hoje. O defumadouro nunca apaga, os barcos ficam puxados na areia com as redes para remendar, e a última linha do quadro diz: 1 bota. Só uma.",
+  "nomes_vistas": {
+   "detalhe": "a Rede do Céu e o que caiu hoje",
+   "quintal": "varais, barcos e a rede para remendar",
+   "dentro": "a cabana grande e o quadro"
+  },
+  "medidas": "praia com 3 cabanas (a maior 17 x 12,5), Rede do Céu de 28 x 28 a 31 de altura, torre de vigia e píer de 28",
+  "porta": "as três cabanas abrem: porta 4,7 x 7,5 studs; escada até a torre de vigia (24 de altura)",
+  "interior": "cabana grande: quadro do que caiu do céu, redes de dormir, fogão, mesa posta, peixe defumado e a bota de troféu"
+ },
+ "bateria": {
+  "titulo": "Bateria do Leste",
+  "tris": {
+   "Terreno": 10032,
+   "Penhasco": 3200,
+   "PenhascoNorte": 4640,
+   "Plataforma": 6120,
+   "Mato": 12035,
+   "Muralha": 3344,
+   "MuralhaNorte": 3536,
+   "Canhoes": 10844,
+   "CanhaoEstourado": 2124,
+   "CanhaoVirado": 4804,
+   "Paiol": 8378,
+   "Interior": 15872,
+   "Abobada": 984,
+   "Telheiro": 7910,
+   "Aderecos": 9708,
+   "Guindaste": 2990,
+   "Escada": 4032,
+   "BarcoAfundado": 2624,
+   "Bote": 2796,
+   "Agua": 1352,
+   "PreviaFundo": 2,
+   "Vidros": 160
+  },
+  "historia": "O Porto ergueu a Bateria do Leste para afundar os barcos dos cobradores. Funcionou uma vez: o casco furado ainda está no raso. Na segunda, um canhão estourou. Na terceira, alguém virou um canhão para o lado da ilha, mirou o Elevador do Cobrador e disparou. Ninguém sabe quem foi. A bateria foi abandonada no mesmo dia: a mesa do carteado ficou posta, o paiol foi trancado com a pólvora dentro e o diário do artilheiro está aberto na contagem dos tiros. Alguém, depois, abriu um buraco nos fundos do paiol e levou dois barris.",
+  "nomes_vistas": {
+   "detalhe": "o canhão que estourou",
+   "virado": "o canhão virado para a ilha",
+   "telheiro": "o telheiro dos artilheiros",
+   "dentro": "o paiol, pelo rombo dos fundos"
+  },
+  "medidas": "forte de 68 x 54 studs a 13 de altura; 5 canhões; paiol de 17 x 12,5; mastro de 32",
+  "porta": "escadaria de 6 de largura; rombo nos fundos do paiol de 5 x 7,8 (a porta da frente está trancada)",
+  "interior": "paiol: barris em berço, as marcas dos dois que levaram e o rastro de pólvora; telheiro com carteado, diário e placar"
+ },
+ "rei": {
+  "titulo": "O Rei sem Cabeça",
+  "tris": {
+   "Areia": 9768,
+   "Praca": 2996,
+   "Pedestal": 12124,
+   "Manto": 5784,
+   "Capa": 8090,
+   "Bracos": 4161,
+   "Detalhes": 2338,
+   "Cordas": 2836,
+   "Ruinas": 6088,
+   "Cabeca": 6894,
+   "Barba": 6408,
+   "Coroa": 2548,
+   "Casa": 10640,
+   "PreviaFumaca": 120,
+   "Interior": 10678,
+   "Agua": 1352,
+   "PreviaFundo": 2,
+   "Vidros": 252
+  },
+  "historia": "O rei da cidade mandou erguer a própria estátua de mão levantada, dando uma ordem ao mar: pare. Na outra mão, o decreto. Na Grande Quebra o mar não obedeceu e a cidade caiu inteira, com o rei e tudo. Quem sobrou amarrou cordas no pescoço da estátua e puxou até a cabeça rolar. O antigo arauto, que passou a vida gritando as ordens do rei, ficou sem casa e sem patrão. Hoje mora dentro da cabeça e, toda noite, lê um decreto pela boca do rei, numa corneta. O mar continua não obedecendo.",
+  "nomes_vistas": {
+   "detalhe": "a cabeça caída, com a corneta na boca",
+   "decreto": "a ordem e o decreto",
+   "porta": "a porta no pescoço",
+   "dentro": "a casa do arauto"
+  },
+  "medidas": "estátua de 104 studs do mar à ponta dos dedos; a cabeça tem 25 x 19 x 17 (26 com a coroa)",
+  "porta": "pelo pescoço da cabeça: porta de 4,8 x 7,5 studs, na areia",
+  "interior": "a casa do arauto: corneta na boca do rei, atril com os decretos, fogão com a chaminé saindo pelo ouvido, rede e as ordens do dia"
+ },
+ "palacio": {
+  "titulo": "Palácio Caído",
+  "tris": {
+   "Areia": 9176,
+   "Fachada": 9248,
+   "Molduras": 8321,
+   "Portico": 5024,
+   "ParedeCima": 9769,
+   "Fundos": 8284,
+   "ParedeBaixo": 3068,
+   "Telhado": 4620,
+   "Cupula": 5458,
+   "Alicerce": 2560,
+   "Jardim": 3576,
+   "Mirante": 1708,
+   "Salao": 2348,
+   "Interior": 15895,
+   "Lustre": 4088,
+   "Trono": 3314,
+   "Retratos": 3693,
+   "Aderecos": 8012,
+   "Verde": 9060,
+   "Rochedos": 480,
+   "Agua": 1352,
+   "PreviaFundo": 2,
+   "Vidros": 928
+  },
+  "historia": "Na noite da Grande Quebra havia um baile no palácio. Ele caiu do mar de cima inteiro, de lado, com a orquestra tocando, e ficou deitado na água rasa. O mordomo sobreviveu e ninguém o avisou de que acabou. Pregou o tapete na parede que virou chão, desvirou a mesa e, toda noite, às oito, serve o jantar para um rei que está atrasado há vinte e cinco anos. O trono ainda está no piso de mármore, que agora é uma parede. Um retrato só, dos doze, foi pendurado no sentido certo: o dele.",
+  "nomes_vistas": {
+   "detalhe": "a janela que virou porta",
+   "cupula": "a cúpula deitada",
+   "dentro": "o jantar servido na parede",
+   "trono": "o trono, no piso que virou parede"
+  },
+  "medidas": "deitado: 96 de comprimento (com a cúpula), 47 de altura e 43 de fundo; caiu de lado, a 3 graus",
+  "porta": "pela janela que ficou no chão: vão de 12 x 7,4 studs, com rampa de tábuas; escada até o trono, na parede",
+  "interior": "salão de baile deitado: 27 x 31 e 41 de pé-direito; mesa posta, lustre caído e aceso, piso xadrez e trono na parede"
+ },
+ "aqueduto": {
+  "titulo": "Aqueduto da Nascente",
+  "tris": {
+   "Areia": 8512,
+   "Afogados": 9092,
+   "Pilares": 9340,
+   "PilaresLeste": 14088,
+   "Arcos": 7880,
+   "Canal": 8104,
+   "PreviaAgua": 5446,
+   "Funil": 1988,
+   "Remendo": 3910,
+   "Entulho": 1164,
+   "Marcas": 3545,
+   "Torre": 14432,
+   "Molduras": 3944,
+   "Telhado": 2165,
+   "Roda": 1844,
+   "Aderecos": 7673,
+   "Interior": 13478,
+   "Verde": 10648,
+   "Rochedos": 480,
+   "Agua": 1352,
+   "PreviaFundo": 2,
+   "Vidros": 305
+  },
+  "historia": "O aqueduto da cidade afundada devia estar seco: a fonte dele ficou no mundo de cima. Mas um fio d'água doce cai do céu, sem nuvem nenhuma, bem na ponta quebrada. Quem mora aqui pôs um funil embaixo, remendou o arco que caiu com uma calha de madeira e abriu de novo a comporta. A medidora do mar guarda uma garrafa dessa água por ano e risca no pilar até onde o mar subiu. As marcas antigas já estão debaixo d'água. A última, lá em cima, diz: aqui eu me mudo.",
+  "nomes_vistas": {
+   "detalhe": "as marcas do mar no pilar",
+   "remendo": "a calha que remendou o arco",
+   "ceu": "o fio d'água que cai do céu",
+   "casa": "a casa da comporta",
+   "dentro": "as garrafas, uma por ano"
+  },
+  "medidas": "142 de comprimento, 43 de altura; arcos de 19 de vão por 31 de altura; canal de 4,4 de largura (dá para andar)",
+  "porta": "casa da comporta: 5 x 8 studs, em arco, na ilhota",
+  "interior": "a casa da medidora do mar: 25 garrafas (uma por ano), o gráfico da subida na parede, comporta de volante, cama e escada para o canal"
+ },
+ "capela": {
+  "titulo": "Capela dos Caídos",
+  "tris": {
+   "Terreno": 8448,
+   "Piso": 3304,
+   "Paredes": 12408,
+   "Molduras": 6727,
+   "Velas": 5859,
+   "Fachada": 3764,
+   "Sino": 2790,
+   "Vigas": 288,
+   "Bancos": 1584,
+   "Arvore": 552,
+   "Folhagem": 1480,
+   "Verde": 5130,
+   "ParedeVitral": 3452,
+   "Chumbo": 1256,
+   "Altar": 5140,
+   "Sacristia": 4296,
+   "TelhadoSacristia": 2928,
+   "PreviaFumaca": 120,
+   "Aderecos": 5531,
+   "Interior": 9658,
+   "Tumulos": 15194,
+   "Mata": 5936,
+   "FolhagemMata": 6620,
+   "Rochedos": 400,
+   "Agua": 1352,
+   "PreviaFundo": 2,
+   "Vidros": 2171
+  },
+  "historia": "Ninguém puxa a corda, mas o sino toca sozinho na véspera de alguém cair. A veleira escuta e acende uma vela. Vela acesa é gente que caiu e ainda não apareceu. Quem se salva vem até aqui, acha a própria vela e sopra. A última do altar é nova, está acesa desde ontem e a etiqueta só tem um ponto de interrogação: é a sua. O vitral mostra os mares empilhados. Falta o vidro de cima, e ninguém lembra o que estava desenhado nele.",
+  "nomes_vistas": {
+   "detalhe": "o sino que toca sozinho",
+   "nave": "a nave das velas",
+   "altar": "a última vela é a sua",
+   "tumulos": "para quem não chegou",
+   "dentro": "a oficina da veleira"
+  },
+  "medidas": "nave de 28 x 48, fachada de 41 até a cruz do sino; com a sacristia e o quintal, 90 x 80",
+  "porta": "portal da nave de 7 x 13 studs, sem folhas; porta da sacristia de 4,8 x 8",
+  "interior": "nave a céu aberto com mais de 150 velas; na sacristia, a oficina da veleira: tacho de cera, velas penduradas, livro dos nomes e cama"
+ },
+ "arvore": {
+  "titulo": "Árvore Torta",
+  "tris": {
+   "Terreno": 7440,
+   "Tronco": 1300,
+   "Cabos": 3498,
+   "Raizes": 1604,
+   "Galhos": 1052,
+   "Copa": 7168,
+   "CopaMeio": 6152,
+   "CopaAlta": 6164,
+   "Fruta": 1399,
+   "Pendurados": 8134,
+   "Interior": 10213,
+   "Aderecos": 18130,
+   "Verde": 7406,
+   "Rochedos": 400,
+   "Agua": 1352,
+   "PreviaFundo": 2,
+   "Vidros": 4596
+  },
+  "historia": "Uma semente caiu junto com o mundo e brotou torta, procurando a luz do mar de cima. Dá uma fruta por ano. Quem come ganha um poder, e nunca mais boia: o mar não aceita de volta. Por isso, antes de ir embora, cada um pendura nos galhos o que não vai mais usar: o remo, a boia, o colete, as botas de mergulho. No oco do tronco ficam os caroços, um pote por nome. O último gancho está vazio, e a fruta deste ano já acendeu.",
+  "nomes_vistas": {
+   "detalhe": "a fruta deste ano",
+   "pendurados": "o que ninguém vai usar mais",
+   "porta": "o aviso e as respostas",
+   "dentro": "os caroços, um pote por nome"
+  },
+  "medidas": "69 de altura, copa de 60 de largura, tronco de 22 na base; o galho da fruta fica a 12 do chão",
+  "porta": "abertura viva no tronco: 5,4 x 8,5 studs, sem folha",
+  "interior": "o oco, com 17 de diâmetro: 24 potes com os caroços e os nomes, o gancho vazio, bancos de raiz e a seiva acesa nas paredes"
+ }
+}
