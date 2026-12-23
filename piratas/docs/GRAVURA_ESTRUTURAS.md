@@ -1,7 +1,7 @@
 # Gravura em todas as estruturas e prévia do mapa
 
 Depois do teste em 4 peças (`GRAVURA_TESTE.md`), a gravura Carta Náutica foi aplicada em todas
-as estruturas feitas à parte: as 3 casas do Porto, os 3 marcos do lote 1 e os 4 do lote 2. A
+as estruturas feitas à parte: as 3 casas do Porto, os 3 marcos do lote 1, os 4 do lote 2 e os 5 do lote 3. A
 ilha inteira ganhou uma prévia da gravura.
 
 Prévias (render do Blender, **não são prints do Roblox**): `mockups/gravura/`.
@@ -9,7 +9,7 @@ Prévias (render do Blender, **não são prints do Roblox**): `mockups/gravura/`
 ## Estruturas (prontas para o Roblox)
 
 `assets/blender/gravar_estruturas.py` abre os `.blend` salvos por `estruturas_porto.py`,
-`estruturas_marcos.py` e `estruturas_lote2.py` e, em cada malha:
+`estruturas_marcos.py`, `estruturas_lote2.py` e `estruturas_lote3.py` e, em cada malha:
 
 1. desdobra a UV (margem pequena, porque as estruturas têm milhares de ilhas) e mede a
    densidade real em pixels por stud;
@@ -21,7 +21,7 @@ Prévias (render do Blender, **não são prints do Roblox**): `mockups/gravura/`
    finura de cada pedaço (de 0,025 stud nas cordas e letras até o valor cheio nas tábuas): com 0,1 em
    tudo, a rede de pesca virava um borrão e as placas não davam para ler.
 
-No lote 2 as texturas assadas ficam em cache (`assets/blender/cache_gravura/`, fora do Git). Com
+Nos lotes 2 e 3 as texturas assadas ficam em cache (`assets/blender/cache_gravura/`, fora do Git). Com
 `--reusar`, o script refaz só contorno, FBX e prévias, sem assar de novo.
 
 Mudanças em relação ao teste, depois de olhar o Barraco:
@@ -41,9 +41,14 @@ Saída: `assets/roblox/estruturas_gravura/<chave>.fbx`. Cada malha vem como
 `<Estrutura>_<Peça>_Pintado`, `_Esboco` (menos o Interior) e `_Contorno`, com as texturas
 embutidas. Os vidros e lampiões (`_Vidros`) vêm sem gravura (no Roblox: Neon ou Glass). A
 água da lagoa não vai no FBX (vira água do Roblox). As texturas soltas ficam em
-`assets/roblox/estruturas_gravura/<chave>/` (só casas e lote 1; no lote 2 elas vão apenas embutidas
-no FBX, para não dobrar o tamanho do repositório). O chão de apresentação do lote 2 (`Areia`,
-`Terreno`, `Fundo`) vem só com a versão pintada.
+`assets/roblox/estruturas_gravura/<chave>/` (só casas e lote 1; nos lotes 2 e 3 elas vão apenas embutidas
+no FBX, para não dobrar o tamanho do repositório). O chão de apresentação (`Areia`,
+`Terreno`, `Fundo`) vem só com a versão pintada. No lote 3, o que fica dentro do palácio (`Salao`, `Lustre`,
+`Trono`, `Retratos`) vem sem esboço, como o `Interior`, e as esculturas, troncos e muros grandes têm
+contorno de 0,18 stud.
+
+A água que corre no lote 3 (o fio que cai do céu, a calha e a roda do aqueduto) é a peça `PreviaAgua`: só
+aparece no render e não vai no FBX. No jogo ela será efeito próprio.
 
 Para importar, siga o passo a passo do `GRAVURA_TESTE.md` (tag `Gravura` no Model,
 `SmoothPlastic`, cor do contorno 61, 38, 20).

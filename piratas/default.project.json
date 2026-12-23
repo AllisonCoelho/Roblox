@@ -7,6 +7,11 @@
         "$path": "src/shared"
       }
     },
+    "ServerScriptService": {
+      "Piratas": {
+        "$path": "src/server"
+      }
+    },
     "ServerStorage": {
       "Ferramentas": {
         "$path": "ferramentas"
@@ -22,6 +27,11 @@
     "Workspace": {
       "$properties": {
         "StreamingEnabled": true
+      },
+      "EstruturasTeste": {
+        "$path": {
+          "optional": "assets/roblox/vitrine.rbxm"
+        }
       }
     },
     "Lighting": {

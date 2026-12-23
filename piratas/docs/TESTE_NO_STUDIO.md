@@ -4,16 +4,20 @@ Objetivo: abrir pela primeira vez no Studio o que já existe do jogo de piratas 
 gravura Carta Náutica, troca lápis → tinta e água animada) e anotar o que funciona, o que quebra
 e quanto pesa. **Ainda não é o jogo:** não há mapa montado, combate nem loja.
 
+O passo a passo completo, com a experiência nova e o PR de volta, está em `PROMPT_PC.md`. Este arquivo tem os
+detalhes: medidas, ajustes de importação e o que olhar.
+
 ## Regras (valem para tudo aqui)
 
 - **Place novo.** Nunca abrir, salvar nem publicar por cima do Despertar (Place 112360499723635).
-  O teste roda num arquivo local, `piratas_teste.rbxl`, ou num place novo criado pelo dono.
-- Não publicar nada sem o dono pedir. Não mexer em workflows, permissões ou segredos.
+  O teste roda num arquivo local, `piratas_teste.rbxl`, ou na experiência nova e privada do jogo de piratas.
+- Só publicar na experiência nova, com o "ok" do dono. Não mexer em workflows, permissões ou segredos.
 - Importar FBX envia as malhas e texturas para a conta do dono (é assim que o Studio funciona). Confirmar
   com o dono qual conta ou grupo usar antes de importar.
 - Não inventar IDs de asset. Usar os que o Studio gerar.
 - **Branch própria.** Os arquivos estão em `claude/ecstatic-thompson-utwjk6`, que é de outro agente: só ler.
-  Resultado e correções vão numa branch nova saída dela, por exemplo `claude/piratas-teste-studio`.
+  Resultado e correções vão numa branch nova, `claude/piratas-vitrine` (saída da `main`, se esta pasta já
+  estiver lá).
 
 ## 1. Preparar
 
@@ -22,7 +26,7 @@ git fetch origin claude/ecstatic-thompson-utwjk6
 ```
 
 ```bash
-git checkout -b claude/piratas-teste-studio origin/claude/ecstatic-thompson-utwjk6
+git checkout -b claude/piratas-vitrine origin/claude/ecstatic-thompson-utwjk6
 ```
 
 ```bash
@@ -32,12 +36,12 @@ rojo serve piratas/default.project.json
 1. Rojo 7.7.1 (o mesmo do repositório) e o plugin do Rojo no Studio.
 2. No Studio: novo place **Baseplate**, apagar a baseplate, salvar como `piratas_teste.rbxl` e conectar o
    plugin do Rojo.
-3. Conferir se apareceram `ReplicatedStorage.Piratas`, `StarterPlayerScripts.Piratas` e
-   `ServerStorage.Ferramentas`.
+3. Conferir se apareceram `ReplicatedStorage.Piratas`, `ServerScriptService.Piratas`,
+   `StarterPlayerScripts.Piratas` e `ServerStorage.Ferramentas`.
 
 ## 2. Primeiro teste: a água (sem importar nada)
 
-Pôr uma Part ancorada de 60 × 4 × 60 em (0, 12, 0) com um `SpawnLocation` em cima e dar Play.
+Dar Play. Sem estruturas, o jogo cria sozinho uma jangada para nascer em (0, 14, 0).
 
 - O mar aparece com ondas facetadas? Se só aparecer um plano liso, ver o Output: a mensagem
   `[Agua] EditableMesh indisponível` quer dizer que falta liberar as APIs de malha e imagem nas
@@ -112,12 +116,17 @@ Metas para o item 10: 60 FPS no PC e 30 no celular. Se não der no celular, test
 
 ## 5. Devolver o resultado
 
-Criar `piratas/docs/RESULTADO_TESTE_STUDIO.md` com a tabela acima respondida, os números de FPS e memória,
-o relatório do preparador copiado do Output e os prints em `piratas/docs/teste_studio/`. Commit e push na
-branch nova. Com isso o outro agente corrige as malhas e as texturas na origem (Blender).
+1. Desconectar o Rojo e salvar `Workspace.EstruturasTeste` (botão direito → Save to File) em
+   `piratas/assets/roblox/vitrine.rbxm`. É esse arquivo que leva os IDs das malhas para o jogo publicado: o que
+   fica só no Studio se perde na próxima publicação.
+2. Criar `piratas/docs/RESULTADO_TESTE_STUDIO.md` com a tabela acima respondida, os números de FPS e memória, o
+   relatório do preparador copiado do Output, os IDs da experiência nova e os prints em
+   `piratas/docs/teste_studio/`.
+3. Commit e push na branch nova e PR para a `main`. Com isso o outro agente corrige as malhas e as texturas na
+   origem (Blender).
 
 ## O que foi verificado fora do Studio
 
-- `luau piratas/testes/gravura.luau` e `luau piratas/testes/agua.luau`: sem falhas.
+- `luau piratas/testes/gravura.luau`, `agua.luau` e `vitrine.luau`: sem falhas.
 - `rojo build piratas/default.project.json`: monta.
 - O preparador rodou só num simulador simples das classes do Roblox. **Nada foi aberto no Studio ainda.**

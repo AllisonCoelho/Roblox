@@ -119,6 +119,46 @@ def borrar(x, m, r=3):
     return caixa_(x * mf) / np.maximum(caixa_(mf), 1e-3)
 
 
+def mascara_miudos(obj, res, limite=2.6):
+    """Pixels da UV das ilhas pequenas (letra, pote, vela, prego): menores que a hachura, elas só ficariam riscadas."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    uv = bm.loops.layers.uv.active
+    m, visto = np.zeros((res, res), bool), set()
+    for v0 in bm.verts:
+        if v0 in visto:
+            continue
+        visto.add(v0)
+        pilha, ilha, faces = [v0], [], set()
+        while pilha:
+            v = pilha.pop()
+            ilha.append(v.co)
+            faces.update(v.link_faces)
+            for e in v.link_edges:
+                w = e.other_vert(v)
+                if w not in visto:
+                    visto.add(w)
+                    pilha.append(w)
+        if max(max(c[i] for c in ilha) - min(c[i] for c in ilha) for i in range(3)) > limite:
+            continue
+        for f in faces:
+            p = [(l[uv].uv.x * res, l[uv].uv.y * res) for l in f.loops]
+            for i in range(1, len(p) - 1):
+                (ax, ay), (bx, by), (cx, cy) = p[0], p[i], p[i + 1]
+                x0, x1 = max(0, int(min(ax, bx, cx)) - 1), min(res, int(max(ax, bx, cx)) + 2)
+                y0, y1 = max(0, int(min(ay, by, cy)) - 1), min(res, int(max(ay, by, cy)) + 2)
+                if x0 >= x1 or y0 >= y1:
+                    continue
+                if (x1 - x0) * (y1 - y0) < 40:  # triângulo minúsculo: a caixa inteira
+                    m[y0:y1, x0:x1] = True
+                    continue
+                gx, gy = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+                d = [(q[0] - r[0]) * (gy - r[1]) - (q[1] - r[1]) * (gx - r[0]) for r, q in (((ax, ay), (bx, by)), ((bx, by), (cx, cy)), ((cx, cy), (ax, ay)))]
+                m[y0:y1, x0:x1] |= ((d[0] >= -2) & (d[1] >= -2) & (d[2] >= -2)) | ((d[0] <= 2) & (d[1] <= 2) & (d[2] <= 2))
+    bm.free()
+    return m
+
+
 def suavizar(cam):
     m = cam["cobre"]
     for k in ("luz", "ao"):
@@ -129,7 +169,7 @@ def suavizar(cam):
     return cam
 
 
-def gravura_estrutura(cam, res, esboco, passo):
+def gravura_estrutura(cam, res, esboco, passo, miudos=None, dentro=False):
     """Papel + aquarela (cor do vértice) + hachura pela posição no mundo.
 
     Diferente do teste: a luz assada não tem sombra projetada (no Roblox o sol anda, a sombra é
@@ -140,7 +180,8 @@ def gravura_estrutura(cam, res, esboco, passo):
     pos, luz, ao = (cam["posicao"] - 0.5) * 800, cam["luz"].mean(-1), cam["ao"].mean(-1)
     papel = gt.PAPEL * (0.94 + 0.06 * gt.ruido_uv(res, 4, 1) + 0.04 * gt.ruido_uv(res, 64, 2))[..., None]
     mancha = 0.88 + 0.12 * gt.ruido_uv(res, 16, 3)
-    colorido = papel * (1 - 0.62 * (1 - aguada_livre(cam)) * mancha[..., None])
+    aguada = aguada_livre(cam)
+    colorido = papel * (1 - 0.62 * (1 - aguada) * mancha[..., None])
     luzn = np.clip(luz / max(np.percentile(luz[m], 92), 1e-3), 0, 1)
     tom = np.clip((1 - luzn) * 0.75 + (1 - ao) * 0.35 - 0.12, 0, 1)
     k = 2 * math.pi / passo
@@ -151,12 +192,16 @@ def gravura_estrutura(cam, res, esboco, passo):
     c2 = np.clip((tom - 0.5) * 0.4, 0, 0.10)
     c3 = np.clip((tom - 0.7) * 0.4, 0, 0.07)
     hach = np.maximum.reduce([l1 > 1 - 2 * c1, l2 > 1 - 2 * c2, l3 > 1 - 2 * c3]) & (tom > 0.25)
+    if miudos is not None:
+        hach &= ~miudos
+    hach &= aguada.mean(-1) > 0.36  # quadro-negro e ferro já são escuros: riscar por cima só apaga o que está escrito
+    forca = 0.42 if dentro else 0.75  # por dentro a luz é pouca e tudo ficaria riscado
     vinco = np.clip((0.32 - ao) * 3.5, 0, 1)
     if esboco:
         tinta = np.clip(vinco * 0.7 + hach * (tom > 0.4) * 0.45, 0, 1) * (gt.ruido_uv(res, 2, 4) > 0.3)
         out = papel + (gt.LAPIS - papel) * tinta[..., None] * 0.6
     else:
-        tinta = np.clip(np.maximum(hach * 0.75, vinco * 0.8), 0, 1)
+        tinta = np.clip(np.maximum(hach * forca, vinco * (0.6 if dentro else 0.8)), 0, 1)
         out = colorido + (gt.TINTA - colorido) * tinta[..., None] * 0.85
     out[~m] = gt.PAPEL
     return np.clip(out, 0, 1)
@@ -173,7 +218,7 @@ def salvar_jpg(arr, caminho):
     return img
 
 
-def gravar(chave, amostras, render):
+def gravar(chave, amostras, render, refazer=(), vistas=None):
     bpy.ops.wm.open_mainfile(filepath=os.path.join(AQUI, f"estrutura_{chave}.blend"))
     gt.AMOSTRAS = amostras
     c = bpy.context.scene
@@ -191,11 +236,13 @@ def gravar(chave, amostras, render):
         for l, _ in sombras:
             l.data.use_shadow = False  # só o volume; a sombra no jogo é do sol do Roblox
         prontas = [os.path.join(pasta, f"{peca}_{v}.jpg") for v in ("pintado", "esboco")]
-        reusar = "--reusar" in ARGS and os.path.exists(prontas[0])
+        reusar = ("--reusar" in ARGS or refazer) and os.path.exists(prontas[0]) and peca not in refazer
+        miudos = None if reusar or chave not in l3.NOMES else mascara_miudos(obj, RES)
+        dentro = chave in l3.NOMES and peca in SO_DENTRO
         cam = None if reusar else suavizar(gt.assar(obj, RES))
         for l, u in sombras:
             l.data.use_shadow = u
-        pint = bpy.data.images.load(prontas[0]) if reusar else salvar_jpg(gravura_estrutura(cam, RES, False, passo), os.path.join(pasta, f"{peca}_pintado.jpg"))
+        pint = bpy.data.images.load(prontas[0]) if reusar else salvar_jpg(gravura_estrutura(cam, RES, False, passo, miudos, dentro), os.path.join(pasta, f"{peca}_pintado.jpg"))
         obj.data.materials.clear()
         obj.data.materials.append(gt.material_final(f"{peca}_Pintado", pint))
         base = obj.name
@@ -208,7 +255,7 @@ def gravar(chave, amostras, render):
             exportar.append(obj)
             continue
         if peca not in SO_DENTRO:
-            esb = bpy.data.images.load(prontas[1]) if reusar else salvar_jpg(gravura_estrutura(cam, RES, True, passo), os.path.join(pasta, f"{peca}_esboco.jpg"))
+            esb = bpy.data.images.load(prontas[1]) if reusar else salvar_jpg(gravura_estrutura(cam, RES, True, passo, miudos, dentro), os.path.join(pasta, f"{peca}_esboco.jpg"))
             e = bpy.data.objects.new(f"{base}_Esboco", obj.data.copy())
             e.data.materials.clear()
             e.data.materials.append(gt.material_final(f"{peca}_Esboco", esb))
@@ -232,18 +279,19 @@ def gravar(chave, amostras, render):
     # luz parecida com a do Roblox (Future, sol fraco, ambiente alto) e fundo de papel
     w = c.world
     bg = w.node_tree.nodes["Background"]
+    brilho_luzes = 2.6 if chave == "palacio" else 1.0  # o salão tem 26 studs de altura
     bg.inputs["Color"].default_value = (*(gt.PAPEL ** 2.2), 1)
     bg.inputs["Strength"].default_value = 1.3
     for o in c.objects:
         if o.type == "LIGHT":
-            o.data.energy = 1.1 if o.data.type == "SUN" else 350
+            o.data.energy = 1.1 if o.data.type == "SUN" else 350 * brilho_luzes
     c.cycles.samples = 32
     cam_ob = c.camera
     info = info_de(chave)
     lentes = info.get("lentes", {})
     os.makedirs(PREVIA, exist_ok=True)
     for vista in dict.fromkeys(("frente", "detalhe", *(v for v in info.get("nomes_vistas", {}) if v != "corte"), "dentro")):
-        if vista not in info["cam"]:
+        if vista not in info["cam"] or (vistas and vista not in vistas):
             continue
         de, para = info["cam"][vista]
         lente = lentes.get(vista, info.get("lente_detalhe", 45) if vista == "detalhe" else (18 if vista == "dentro" else 32))
@@ -252,17 +300,21 @@ def gravar(chave, amostras, render):
 
 
 def main():
-    so, amostras, render = None, 32, "--sem-render" not in ARGS
+    so, amostras, render, refazer, vistas = None, 32, "--sem-render" not in ARGS, (), None
     for a in ARGS:
         if a.startswith("--so="):
             so = a.split("=", 1)[1].split(",")
         if a.startswith("--amostras="):
             amostras = int(a.split("=", 1)[1])
+        if a.startswith("--refazer="):  # reassa só estas peças; o resto vem do cache
+            refazer = tuple(a.split("=", 1)[1].split(","))
+        if a.startswith("--vistas="):
+            vistas = a.split("=", 1)[1].split(",")
     os.makedirs(SAIDA, exist_ok=True)
     for chave in ESTRUTURAS:
         if so and chave not in so:
             continue
-        gravar(chave, amostras, render)
+        gravar(chave, amostras, render, refazer, vistas)
 
 
 if __name__ == "__main__":

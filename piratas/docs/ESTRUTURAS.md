@@ -63,13 +63,16 @@ depois `python3 piratas/docs/mockups/fonte/fichas.py`.
 
 Os marcos do mapa hoje são rascunhos montados direto em `gerar_sucata.py`. Cada um vai ser
 refeito em `assets/blender/estruturas_marcos.py` (lote 1) ou num arquivo próprio
-`assets/blender/lote2_<nome>.py` (lote 2) e só depois volta para o mapa.
+`assets/blender/lote2_<nome>.py` ou `lote3_<nome>.py` (lotes 2 e 3) e só depois volta para o mapa.
 
 **Nível de detalhe a partir do lote 2** (pedido do dono: "deixe mais detalhado"): as formas saem
 de `assets/blender/detalhes.py` (tábua com ponta quebrada e prego, corda, corrente, pano rasgado,
 rocha com linha d'água, peixe, barril, canhão, letreiro que dá para ler...). O casco de navio está em
 `lote2_base.py`. Gerar: `<python com bpy> piratas/assets/blender/estruturas_lote2.py [--so=costelas]`.
 Para conferir rápido enquanto modela: `--rapido --vistas=frente`.
+
+O lote 3 (ruínas) usa o mesmo esquema em `estruturas_lote3.py [--so=rei]`, com as formas de alvenaria, arco,
+coluna, hera, vela e tronco em `lote3_base.py`.
 
 As malhas `Areia`, `Terreno` e `Fundo` são só o chão de apresentação: no mapa, quem manda é o
 terreno da ilha. `Agua` e `Previa*` nem vão no FBX.
@@ -83,11 +86,11 @@ terreno da ilha. `Agua` e `Previa*` nem vão no FBX.
 | **Naufrágio da Rainha das Marés** | Costa NO | O galeão não pagou o pedágio do Cobrador e foi partido em dois; o mastro caído virou ponte | lote 2 · **aprovado** |
 | **Acampamento da família Anzol** + Rede do Céu | Costa O | Eles pescam o que cai do mar de cima e anotam tudo no quadro da cabana | lote 2 · **aprovado** |
 | **Bateria do Leste** | Costa L | Alguém virou um canhão contra o Elevador do Cobrador e atirou; o forte foi largado no mesmo dia | lote 2 · **aprovado** |
-| Rei sem Cabeça (estátua) | Cidade Afogada | — | lote 3 |
-| Palácio Caído (de lado, com cúpula) | Cidade Afogada | — | lote 3 |
-| Arcos e colunas afogadas | Cidade Afogada | — | lote 3 |
-| Capela em ruínas | borda da Mata | — | lote 3 |
-| Árvore Torta (1ª fruta) | Mata | — | lote 3 |
+| **Rei sem Cabeça** (estátua) | Cidade Afogada | A estátua dava uma ordem ao mar: pare. Os sobreviventes puxaram a cabeça até ela rolar; o arauto mora dentro dela e grita decretos pela boca | lote 3 · aguardando aprovação |
+| **Palácio Caído** (de lado, com cúpula) | Cidade Afogada | Caiu inteiro no meio do baile; o mordomo serve o jantar toda noite na parede que virou chão, para um rei atrasado há 25 anos | lote 3 · aguardando aprovação |
+| **Aqueduto da Nascente** (arcos e colunas afogadas) | Cidade Afogada | Um fio d'água doce cai do céu na ponta quebrada; a medidora risca no pilar até onde o mar subiu | lote 3 · aguardando aprovação |
+| **Capela dos Caídos** | borda da Mata | O sino toca sozinho antes de alguém cair; cada caído tem uma vela, e a última, com "?", é a do jogador | lote 3 · aguardando aprovação |
+| **Árvore Torta** (1ª fruta) | Mata | Quem come a fruta não nada mais e pendura nos galhos o que não vai usar: remo, boia, botas; os caroços ficam em potes com nome | lote 3 · aguardando aprovação |
 | Elevador do Cobrador + cabine do pedágio | Pé da Cascata | — | lote 4 |
 | Arena da bacia | Pé da Cascata | — | lote 4 |
 | Moinho, torre de vigia, âncora gigante | entre regiões | — | lote 4 |
