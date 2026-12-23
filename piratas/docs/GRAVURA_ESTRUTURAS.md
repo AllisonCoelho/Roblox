@@ -47,6 +47,15 @@ no FBX, para não dobrar o tamanho do repositório). O chão de apresentação (
 `Trono`, `Retratos`) vem sem esboço, como o `Interior`, e as esculturas, troncos e muros grandes têm
 contorno de 0,18 stud.
 
+Regras que entraram no lote 3 (valem para os próximos):
+
+- **Letras, peças pequenas (até 2,6 studs), tábuas finas de placa e fundos escuros ficam sem hachura.** Menores que
+  o passo da hachura, eles só ficavam riscados e as placas não davam para ler.
+- **Por dentro, a hachura é mais leve**, porque a luz é pouca.
+- **A copa e a fruta da Árvore Torta têm a tinta mais carregada:** o papel amarelo apagava o roxo, e ela precisa ser
+  vista de longe.
+- `--refazer=Interior,Casa --vistas=dentro` reassa só essas peças e só essas vistas; o resto vem do cache.
+
 A água que corre no lote 3 (o fio que cai do céu, a calha e a roda do aqueduto) é a peça `PreviaAgua`: só
 aparece no render e não vai no FBX. No jogo ela será efeito próprio.
 

@@ -6,7 +6,7 @@ separado.
 
 | # | Passo | Quem | Situação |
 |---|---|---|---|
-| 1 | PR com o projeto, os FBX e a vitrine de teste | Claude (nuvem) | nesta branch |
+| 1 | PR com o projeto, os FBX e a vitrine de teste | Claude (nuvem) | [PR 74](https://github.com/AllisonCoelho/Roblox/pull/74), aberto |
 | 2 | Criar a experiência nova, subir os FBX e devolver `vitrine.rbxm` + os dois IDs (`PROMPT_PC.md`) | Claude do PC | não começou |
 | 3 | No Creator Hub, na chave de API que o CI já usa: adicionar a experiência nova em `universe-places`, com escrita | dono | depois do passo 2 |
 | 4 | Autorizar a mudança no workflow | dono | **pendente** |

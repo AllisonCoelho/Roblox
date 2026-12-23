@@ -44,6 +44,7 @@ DETALHADAS = l2.NOMES + l3.NOMES  # texto e corda finos: contorno por ilha e tex
 SEM_GRAVURA = ("Vidros", "Agua", "Boneco", "PreviaFundo", "PreviaFumaca", "PreviaAgua")
 SO_CHAO = ("Areia", "Terreno", "Fundo")  # chão de apresentação: só a pintura (no mapa quem manda é o terreno da ilha)
 SO_DENTRO = ("Interior", "Salao", "Lustre", "Trono", "Retratos")  # peças que só aparecem por dentro: sem esboço (a revelação é de fora)
+VIVAS = ("Copa", "CopaMeio", "CopaAlta", "Fruta")  # Árvore Torta: precisa ser vista de longe como mágica
 GROSSO = ("Rocha", "RochaAlta", "RochaLeste", "Agulha", "Rochedos", "RochedosFora", "Penhasco", "PenhascoNorte")  # malhas grandes: contorno mais grosso
 MEDIO = ("Manto", "Capa", "Bracos", "Cabeca", "Barba", "Coroa", "Cupula", "Alicerce", "Tronco", "Cabos", "Raizes", "Copa", "CopaMeio", "CopaAlta", "Folhagem", "FolhagemMata", "Fachada", "Pilares", "PilaresLeste", "Arcos", "Torre")
 
@@ -176,7 +177,7 @@ def suavizar(cam):
     return cam
 
 
-def gravura_estrutura(cam, res, esboco, passo, miudos=None, dentro=False):
+def gravura_estrutura(cam, res, esboco, passo, miudos=None, dentro=False, viva=False):
     """Papel + aquarela (cor do vértice) + hachura pela posição no mundo.
 
     Diferente do teste: a luz assada não tem sombra projetada (no Roblox o sol anda, a sombra é
@@ -189,6 +190,10 @@ def gravura_estrutura(cam, res, esboco, passo, miudos=None, dentro=False):
     mancha = 0.88 + 0.12 * gt.ruido_uv(res, 16, 3)
     aguada = aguada_livre(cam)
     colorido = papel * (1 - 0.62 * (1 - aguada) * mancha[..., None])
+    if viva:  # o papel amarelo mata o roxo: aqui a tinta é mais carregada e cobre o papel
+        media = aguada.mean(-1, keepdims=True)
+        forte = np.clip(media + (aguada - media) * 2.0, 0, 1)
+        colorido = colorido * 0.25 + forte * (0.86 + 0.14 * mancha[..., None]) * 0.75
     luzn = np.clip(luz / max(np.percentile(luz[m], 92), 1e-3), 0, 1)
     tom = np.clip((1 - luzn) * 0.75 + (1 - ao) * 0.35 - 0.12, 0, 1)
     k = 2 * math.pi / passo
@@ -246,10 +251,11 @@ def gravar(chave, amostras, render, refazer=(), vistas=None):
         reusar = ("--reusar" in ARGS or refazer) and os.path.exists(prontas[0]) and peca not in refazer
         miudos = None if reusar or chave not in l3.NOMES else mascara_miudos(obj, RES)
         dentro = chave in l3.NOMES and peca in SO_DENTRO
+        viva = chave == "arvore" and peca in VIVAS
         cam = None if reusar else suavizar(gt.assar(obj, RES))
         for l, u in sombras:
             l.data.use_shadow = u
-        pint = bpy.data.images.load(prontas[0]) if reusar else salvar_jpg(gravura_estrutura(cam, RES, False, passo, miudos, dentro), os.path.join(pasta, f"{peca}_pintado.jpg"))
+        pint = bpy.data.images.load(prontas[0]) if reusar else salvar_jpg(gravura_estrutura(cam, RES, False, passo, miudos, dentro, viva), os.path.join(pasta, f"{peca}_pintado.jpg"))
         obj.data.materials.clear()
         obj.data.materials.append(gt.material_final(f"{peca}_Pintado", pint))
         base = obj.name
