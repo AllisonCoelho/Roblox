@@ -17,7 +17,12 @@ Prévias (render do Blender, **não são prints do Roblox**): `mockups/gravura/`
 3. monta papel + aquarela (com a própria cor do vértice) + hachura pela posição no mundo +
    nanquim nos vincos fundos;
 4. faz o esboço a lápis (só nas peças de fora; o interior não precisa da revelação);
-5. faz a casca de contorno (0,1 stud; 0,3 nas rochas grandes).
+5. faz a casca de contorno (0,1 stud; 0,3 nas rochas grandes). No lote 2, a espessura acompanha a
+   finura de cada pedaço (de 0,025 stud nas cordas e letras até o valor cheio nas tábuas): com 0,1 em
+   tudo, a rede de pesca virava um borrão e as placas não davam para ler.
+
+No lote 2 as texturas assadas ficam em cache (`assets/blender/cache_gravura/`, fora do Git). Com
+`--reusar`, o script refaz só contorno, FBX e prévias, sem assar de novo.
 
 Mudanças em relação ao teste, depois de olhar o Barraco:
 

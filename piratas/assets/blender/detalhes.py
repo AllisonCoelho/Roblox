@@ -596,8 +596,8 @@ def caixote(bm, m, t=2.6, cor=MAD_CL, texto=None, faixa=None, cor_txt=(0.16, 0.1
     q = t * 0.13
     for s1 in (-1, 1):
         for s2 in (-1, 1):
-            a = h - q / 2
-            for e0, e1, up in (((-h, s1 * a, s2 * a), (h, s1 * a, s2 * a), Z), ((s1 * a, -h, s2 * a), (s1 * a, h, s2 * a), Z), ((s1 * a, s2 * a, -h), (s1 * a, s2 * a, h), Vector((1, 0, 0)))):
+            a = h - q / 2  # só a ripa em X vai até o canto: duas no mesmo lugar deixam mancha preta
+            for e0, e1, up in (((-h, s1 * a, s2 * a), (h, s1 * a, s2 * a), Z), ((s1 * a, q - h, s2 * a), (s1 * a, h - q, s2 * a), Z), ((s1 * a, s2 * a, q - h), (s1 * a, s2 * a, h - q), Vector((1, 0, 0)))):
                 barra(bm, e0, e1, q, q, tom(cor, rng.uniform(0.8, 1.0)), up=up, m=m, perfil=QUAD)
     for s in (-1, 1):
         for k in (-1, 0, 1):  # fendas entre as ripas
@@ -610,9 +610,10 @@ def caixote(bm, m, t=2.6, cor=MAD_CL, texto=None, faixa=None, cor_txt=(0.16, 0.1
             cubo(bm, (0, s * h * 0.97, 0), (t * 0.74, 0.06, t * 0.3), faixa, m)
             cubo(bm, (s * h * 0.97, 0, 0), (0.06, t * 0.74, t * 0.3), faixa, m)
     if texto:
+        alt = t * min(0.24, 0.8 / len(texto))  # palavra comprida encolhe para caber na tampa
         for s in (-1, 1):
-            letreiro(bm, texto, t * 0.24, cor_txt, m @ parede((0, s * h * 1.0, 0), (0, s, 0)), esp=0.05)
-            letreiro(bm, texto, t * 0.24, cor_txt, m @ parede((s * h * 1.0, 0, 0), (s, 0, 0)), esp=0.05)
+            letreiro(bm, texto, alt, cor_txt, m @ parede((0, s * h * 1.0, 0), (0, s, 0)), esp=0.05)
+            letreiro(bm, texto, alt, cor_txt, m @ parede((s * h * 1.0, 0, 0), (s, 0, 0)), esp=0.05)
 
 
 OURO = (0.92, 0.72, 0.24)

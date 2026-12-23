@@ -373,7 +373,7 @@ def naufragio(p, brilho, luzes):
     for t, y in ((0.60, 1.0), (0.66, -1.6)):
         a_, c_ = Vector((X(t), y, H - 4.4)), Vector((X(t) + 5.4, y + 0.4, H - 4.4))
         superficie(po, lambda u, v: a_.lerp(c_, u) - Z * (0.5 + 1.7 * math.sin(u * math.pi)) + Vector((0, (v - 0.5) * 2.0 * math.sin(max(0.12, u) * math.pi) ** 0.5, 0.5 * (abs(v - 0.5) * 2) ** 2)), 8, 3, tom(PANO, 0.85), m=MP)
-    caixote(po, MP @ T((X(0.555), -7.6, zp + 0.9)) @ R(35, "Z") @ R(24, "X"), 2.4, texto="LOUÇA", aberto=True)
+    caixote(po, MP @ T((X(0.55), -8.9, zp + 0.9)) @ R(20, "Z") @ R(18, "X"), 2.2, texto="LOUÇA", aberto=True, cor_txt=OSSO)
     for k in range(16):
         torno(po, [(0.2, 0), (0.45, 0.12), (0.5, 0.16)], 8, LOUCA if k % 3 else (0.34, 0.48, 0.66), MP @ T((X(0.545) + rng.uniform(-1.4, 3), -6.6 + rng.uniform(-1.5, 3), zp + 0.05)) @ R(rng.uniform(-25, 25), "X"))
     lampiao(po, brilho, MP @ Vector((X(0.60), 0.0, H - 6.6)), luzes=luzes)

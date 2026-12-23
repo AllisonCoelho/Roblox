@@ -24,7 +24,7 @@ def fonte(caminho, tam):
 
 
 def ficha(chave, info):
-    vistas = [v for v in dict.fromkeys(("frente", "tras", "detalhe", *info.get("nomes_vistas", {}), "dentro", "corte")) if os.path.exists(os.path.join(DIR, f"{chave}_{v}.jpg"))]
+    vistas = [v for v in dict.fromkeys(("frente", "tras", "detalhe", *(v for v in info.get("nomes_vistas", {}) if v != "corte"), "dentro", "corte")) if os.path.exists(os.path.join(DIR, f"{chave}_{v}.jpg"))]
     if not vistas:
         print("sem renders:", chave)
         return
@@ -73,9 +73,14 @@ def ficha(chave, info):
             d.text((x, y), linha.strip(), font=fonte(FONTE_T, 26), fill=TINTA)
             y += 34
         y += 18
+    tris = {k: n for k, n in info["tris"].items() if k != "Agua" and not k.startswith("Previa")}
+    if len(tris) > 9:  # lista comprida invadiria a história: mostra só o resumo
+        maior = max(tris, key=tris.get)
+        tris = {f"{len(tris)} malhas, total": sum(tris.values()), f"maior ({maior})": tris[maior]}
+        info = dict(info, tris=tris)
     for nome, n in info["tris"].items():
-        limite = " (acima de 20 mil!)" if n > 20000 else ""
-        d.text((x, y), f"{nome}: {n:,}".replace(",", ".") + limite, font=fonte(FONTE_T, 26), fill=TINTA)
+        limite = " (acima de 20 mil!)" if n > 20000 and "total" not in nome else ""
+        d.text((x, y), f"{nome}: " + f"{n:,}".replace(",", ".") + limite, font=fonte(FONTE_T, 26), fill=TINTA)
         y += 34
     for i, (im, v) in enumerate(zip(peq, vistas[1:])):
         px, py = 60 + (i % 3) * 600 + (i % 3) * 40, 140 + 812 + 40 + faixa + (i // 3) * 430

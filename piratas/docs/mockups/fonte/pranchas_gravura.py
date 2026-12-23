@@ -41,7 +41,7 @@ def prancha(chave):
     chaves = dict.fromkeys(("detalhe", *FICHAS.get(chave, {}).get("nomes_vistas", {}), "dentro"))
     vistas = [v for v in chaves if os.path.exists(os.path.join(GRAV, f"{chave}_{v}.jpg"))]
     alt = 575 if chave in LOTE2 else 400
-    W, H = 2000, 170 + 600 + 70 + (len(vistas) + 1) // 2 * (alt + 65) + 20
+    W, H = 2000, 170 + 600 + 70 + (len(vistas) + 1) // 2 * (alt + 65) + 15
     o = Image.new("RGB", (W, H), PAPEL)
     cabecalho(o, titulo, "antes (cor do Blender)  ×  depois (gravura Carta Náutica assada na textura)")
     moldura(o, Image.open(os.path.join(ESTR, f"{chave}_frente.jpg")), 60, 170, 920, 575, "antes")

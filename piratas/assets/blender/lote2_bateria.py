@@ -463,10 +463,10 @@ def bateria(p, brilho, luzes):
     polia(b, fm + Vector((0.6, 0, 30.6)), esc=0.8)
     corda(b, fm + Vector((0.8, 0, 30.4)), fm + Vector((0.8, 0, 4.4)), queda=0, r=0.06, n=8)
     barra(b, fm + Vector((0.2, 0, 4.4)), fm + Vector((1.0, 0, 4.4)), 0.2, 0.2, MAD)
-    nu, nv = 18, 11
+    nu, nv = 18, 11  # bandeira do Porto: o sol em cima do mar
     ras = {(i, j) for i in range(nu) for j in range(nv) if i >= nu - 2 - int(3.5 + 3.2 * math.sin(j * 1.9) + 1.6 * math.sin(j * 4.1))} | {(6, 7), (7, 7), (7, 8), (10, 3), (11, 3), (9, 9), (9, 10), (4, 10)}
     superficie(b, lambda u, v: fm + Vector((-0.5 - u * 15, 1.5 * math.sin(u * 6 + v) * u + 0.3 * math.sin(v * 9), 30.4 - v * 8.6 - 1.6 * u * u)), nu, nv,
-               lambda u, v: OSSO if ((abs(u - 0.3) < 0.035 and 0.2 < v < 0.8) or (abs(v - 0.5) < 0.06 and 0.14 < u < 0.46) or (math.hypot((u - 0.3) * 1.7, v - 0.5) < 0.12)) else (VERMELHO if v < 0.5 else tom(VERMELHO, 0.78)), esp=0.12, furo=lambda i, j: (i, j) in ras)
+               lambda u, v: OSSO if (v > 0.66 + 0.09 * math.sin(u * 15) or math.hypot((u - 0.27) * 1.75, v - 0.33) < 0.19) else tom(VERMELHO, 1.0 - 0.15 * v), esp=0.12, furo=lambda i, j: (i, j) in ras)
     # guindaste de içar munição da praia, com rede de balas pendurada sobre a escada
     gu = p["Guindaste"]
     gb = Vector((-27.5, 3.0, ZP))

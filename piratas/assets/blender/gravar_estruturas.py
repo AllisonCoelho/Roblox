@@ -4,7 +4,8 @@ Lê os .blend que estruturas_porto.py, estruturas_marcos.py e estruturas_lote2.p
 assa em cada malha a textura de papel + aquarela + hachura (o mesmo método de gravura_teste.py),
 faz a casca de contorno a nanquim e exporta para o Roblox.
 
-Uso:  <python com bpy> gravar_estruturas.py [--so=virado,farol,...] [--amostras=16] [--sem-render]
+Uso:  <python com bpy> gravar_estruturas.py [--so=virado,farol,...] [--amostras=16] [--sem-render] [--reusar]
+      --reusar: aproveita as texturas já assadas (só refaz contorno, FBX e prévias)
 
 Saída:
   assets/roblox/estruturas_gravura/<chave>.fbx       malhas <Peca>_Pintado, <Peca>_Esboco (só as de fora)
@@ -15,7 +16,6 @@ Os vidros e lampiões (malha Vidros) e a água não levam gravura: no Roblox sã
 import math
 import os
 import sys
-import tempfile
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
@@ -173,8 +173,8 @@ def gravar(chave, amostras, render):
     bpy.ops.wm.open_mainfile(filepath=os.path.join(AQUI, f"estrutura_{chave}.blend"))
     gt.AMOSTRAS = amostras
     c = bpy.context.scene
-    # no lote 2 as texturas ficam só dentro do FBX (são ~30 por marco; soltas, dobrariam o repositório)
-    pasta = tempfile.mkdtemp(prefix=f"gravura_{chave}_") if chave in l2.NOMES else os.path.join(SAIDA, chave)
+    # no lote 2 as texturas vão só dentro do FBX (são ~30 por marco; soltas, dobrariam o repositório)
+    pasta = os.path.join(AQUI, "cache_gravura", chave) if chave in l2.NOMES else os.path.join(SAIDA, chave)
     os.makedirs(pasta, exist_ok=True)
     malhas = [o for o in c.objects if o.type == "MESH" and not o.name.endswith(SEM_GRAVURA) and o.name != "Boneco"]
     exportar = []
@@ -186,10 +186,12 @@ def gravar(chave, amostras, render):
         sombras = [(l, l.data.use_shadow) for l in c.objects if l.type == "LIGHT" and l.data.type == "SUN"]
         for l, _ in sombras:
             l.data.use_shadow = False  # só o volume; a sombra no jogo é do sol do Roblox
-        cam = suavizar(gt.assar(obj, RES))
+        prontas = [os.path.join(pasta, f"{peca}_{v}.jpg") for v in ("pintado", "esboco")]
+        reusar = "--reusar" in ARGS and os.path.exists(prontas[0])
+        cam = None if reusar else suavizar(gt.assar(obj, RES))
         for l, u in sombras:
             l.data.use_shadow = u
-        pint = salvar_jpg(gravura_estrutura(cam, RES, False, passo), os.path.join(pasta, f"{peca}_pintado.jpg"))
+        pint = bpy.data.images.load(prontas[0]) if reusar else salvar_jpg(gravura_estrutura(cam, RES, False, passo), os.path.join(pasta, f"{peca}_pintado.jpg"))
         obj.data.materials.clear()
         obj.data.materials.append(gt.material_final(f"{peca}_Pintado", pint))
         base = obj.name
@@ -202,14 +204,14 @@ def gravar(chave, amostras, render):
             exportar.append(obj)
             continue
         if peca not in SO_DENTRO:
-            esb = salvar_jpg(gravura_estrutura(cam, RES, True, passo), os.path.join(pasta, f"{peca}_esboco.jpg"))
+            esb = bpy.data.images.load(prontas[1]) if reusar else salvar_jpg(gravura_estrutura(cam, RES, True, passo), os.path.join(pasta, f"{peca}_esboco.jpg"))
             e = bpy.data.objects.new(f"{base}_Esboco", obj.data.copy())
             e.data.materials.clear()
             e.data.materials.append(gt.material_final(f"{peca}_Esboco", esb))
             c.collection.objects.link(e)
             e.hide_render = True  # na prévia aparece só a versão pintada
             grupo.append(e)
-        grupo.append(gt.contorno(obj, f"{base}_Contorno", 0.3 if peca in GROSSO else 0.1))
+        grupo.append(gt.contorno(obj, f"{base}_Contorno", 0.3 if peca in GROSSO else 0.1, por_ilha=chave in l2.NOMES))
         exportar += grupo
     vidros = [o for o in c.objects if o.type == "MESH" and o.name.endswith("Vidros")]
     bpy.ops.object.select_all(action="DESELECT")

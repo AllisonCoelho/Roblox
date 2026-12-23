@@ -264,14 +264,43 @@ def material_final(nome, img):
     return m
 
 
-def contorno(obj, nome, espessura):
+def espessura_por_ilha(bm, maxima, minima=0.025):
+    """Contorno proporcional à finura de cada pedaço solto: corda e letra ganham traço fino, tábua o cheio.
+
+    Volume / área mede a finura (num cilindro dá metade do raio, numa chapa metade da espessura).
+    """
+    esp, visto = {}, set()
+    for v0 in bm.verts:
+        if v0 in visto:
+            continue
+        visto.add(v0)
+        pilha, ilha, faces = [v0], [], set()
+        while pilha:
+            v = pilha.pop()
+            ilha.append(v)
+            faces.update(v.link_faces)
+            for e in v.link_edges:
+                o = e.other_vert(v)
+                if o not in visto:
+                    visto.add(o)
+                    pilha.append(o)
+        o = v0.co
+        vol = abs(sum((f.verts[0].co - o).dot((f.verts[i].co - o).cross(f.verts[i + 1].co - o)) for f in faces for i in range(1, len(f.verts) - 1))) / 6
+        t = min(maxima, max(minima, 1.3 * vol / max(sum(f.calc_area() for f in faces), 1e-9)))
+        for v in ilha:
+            esp[v] = t
+    return esp
+
+
+def contorno(obj, nome, espessura, por_ilha=False):
     """Casca invertida: cópia inflada pela normal, com as faces viradas para dentro."""
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     bm.normal_update()
+    esp = espessura_por_ilha(bm, espessura) if por_ilha else {}
     for v in bm.verts:
-        v.co += v.normal * espessura
+        v.co += v.normal * esp.get(v, espessura)
     bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
     malha = bpy.data.meshes.new(nome)
     bm.to_mesh(malha)

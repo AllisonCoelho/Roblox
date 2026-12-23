@@ -87,5 +87,139 @@
   "medidas": "lagoa de 116 x 88 studs, 9 de fundo; torre do sino até 22 acima da água",
   "porta": "passarela de 3,6 de largura; casa do Mergulhador 4,6 x 7,6 studs",
   "interior": "casa do Mergulhador (capacete de latão, bomba de ar, rede, o quadro e o relógio da vila)"
+ },
+ "costelas": {
+  "titulo": "Costelas do Gigante",
+  "tris": {
+   "Areia": 13824,
+   "Costelas": 6004,
+   "CostelasProa": 5088,
+   "Casco": 9614,
+   "Conves": 4186,
+   "Carranca": 1876,
+   "Popa": 3220,
+   "Aderecos": 4794,
+   "Acampamento": 12509,
+   "Ancora": 2936,
+   "Mastro": 11920,
+   "Velame": 5574,
+   "Praia": 14397,
+   "Agua": 1352,
+   "PreviaFundo": 2,
+   "Vidros": 276
+  },
+  "historia": "A Baleia-Mãe era um baleeiro tão grande que a tripulação morava dentro dele. Caiu do mar de cima na Grande Quebra e encalhou nesta praia. O Porto dos Caídos foi feito com as tábuas dela: quase toda casa do Porto tem uma. Sobraram as costelas, a carranca de baleia e o mastro grande, cravado na areia como uma lança. Quem chega à ilha dorme entre as costelas e risca os dias numa delas. Quem sobrevive e vai embora prega o nome no pé do mastro.",
+  "nomes_vistas": {
+   "detalhe": "o acampamento entre as costelas",
+   "popa": "a popa e a placa com o nome",
+   "proa": "a carranca e a âncora",
+   "nomes": "os nomes de quem sobreviveu",
+   "dentro": "do cesto da gávea"
+  },
+  "medidas": "112 x 44 studs, costelas até 28 de altura; mastro de 98 studs com cesto a 70",
+  "porta": "aberto: entra-se entre as costelas; escada de corda até o convés da popa e enxárcias até o cesto da gávea",
+  "interior": "acampamento (lona, redes, fogueira, mesa com mapa, baú desenterrado, dias riscados) e o dormitório no convés da popa"
+ },
+ "naufragio": {
+  "titulo": "Naufrágio da Rainha das Marés",
+  "tris": {
+   "ProaConves": 13266,
+   "Proa": 8088,
+   "Porao": 16236,
+   "Ornamentos": 2555,
+   "Velame": 5360,
+   "Aderecos": 18437,
+   "PopaConves": 8054,
+   "Popa": 8322,
+   "Castelo": 13255,
+   "Interior": 8595,
+   "MastroPonte": 6984,
+   "Rochedos": 2880,
+   "RochedosFora": 3840,
+   "Fundo": 6656,
+   "Bote": 3084,
+   "Agua": 1352,
+   "PreviaFundo": 2,
+   "Vidros": 235
+  },
+  "historia": "A Rainha das Marés era um galeão mercante que tentou passar pelo Pé da Cascata sem pagar o pedágio do Cobrador. Fugiu de noite, bateu nos rochedos e partiu em dois. A proa ficou presa nas pedras e a popa afundou até a metade. O mastro grande caiu por cima das duas e virou ponte. Na cabine do capitão, torta, o recibo do pedágio continua pregado na parede: NÃO PAGO. As caixas de chá e a louça ainda boiam na enseada, e alguém deixou um bote amarrado na popa, com o lampião aceso.",
+  "nomes_vistas": {
+   "detalhe": "o rombo: os dois conveses à mostra",
+   "popa": "a galeria da popa",
+   "carranca": "a rainha na proa",
+   "dentro": "a cabine do capitão"
+  },
+  "medidas": "galeão de 84 x 25 studs partido em dois; proa sobre os rochedos, popa meio afundada; mezena de 33",
+  "porta": "cabine do capitão 4,8 x 7,4 studs; escada de corda pelo bote; o mastro caído liga as duas metades",
+  "interior": "cabine do capitão, torta: mapa, beliche, baú aberto, estante, retrato e o recibo do pedágio NÃO PAGO; porão à mostra na proa"
+ },
+ "acampamento": {
+  "titulo": "Acampamento da família Anzol",
+  "tris": {
+   "CabanaGrande": 12992,
+   "Interior": 13845,
+   "Areia": 11760,
+   "Varanda": 3544,
+   "CabanasPequenas": 18528,
+   "RedeDoCeu": 12864,
+   "CaiuDoCeu": 4237,
+   "Vigia": 7064,
+   "Trabalho": 12854,
+   "Defumadouro": 3364,
+   "PreviaFumaca": 480,
+   "Barcos": 9079,
+   "Quintal": 10213,
+   "Pier": 5078,
+   "Praia": 15425,
+   "Agua": 1352,
+   "PreviaFundo": 2,
+   "Vidros": 550
+  },
+  "historia": "A família Anzol pesca no mar de baixo e no de cima. Do céu sempre cai alguma coisa: peixe, carga, gente. Por isso eles armaram uma rede enorme virada para o alto, a Rede do Céu, e anotam no quadro da cabana tudo o que cai nela. O tio Zé caiu na rede numa sexta e ficou para o jantar; mora lá até hoje. O defumadouro nunca apaga, os barcos ficam puxados na areia com as redes para remendar, e a última linha do quadro diz: 1 bota. Só uma.",
+  "nomes_vistas": {
+   "detalhe": "a Rede do Céu e o que caiu hoje",
+   "quintal": "varais, barcos e a rede para remendar",
+   "dentro": "a cabana grande e o quadro"
+  },
+  "medidas": "praia com 3 cabanas (a maior 17 x 12,5), Rede do Céu de 28 x 28 a 31 de altura, torre de vigia e píer de 28",
+  "porta": "as três cabanas abrem: porta 4,7 x 7,5 studs; escada até a torre de vigia (24 de altura)",
+  "interior": "cabana grande: quadro do que caiu do céu, redes de dormir, fogão, mesa posta, peixe defumado e a bota de troféu"
+ },
+ "bateria": {
+  "titulo": "Bateria do Leste",
+  "tris": {
+   "Terreno": 10032,
+   "Penhasco": 3200,
+   "PenhascoNorte": 4640,
+   "Plataforma": 6120,
+   "Mato": 12035,
+   "Muralha": 3344,
+   "MuralhaNorte": 3536,
+   "Canhoes": 10844,
+   "CanhaoEstourado": 2124,
+   "CanhaoVirado": 4804,
+   "Paiol": 8378,
+   "Interior": 15872,
+   "Abobada": 984,
+   "Telheiro": 7910,
+   "Aderecos": 9708,
+   "Guindaste": 2990,
+   "Escada": 4032,
+   "BarcoAfundado": 2624,
+   "Bote": 2796,
+   "Agua": 1352,
+   "PreviaFundo": 2,
+   "Vidros": 160
+  },
+  "historia": "O Porto ergueu a Bateria do Leste para afundar os barcos dos cobradores. Funcionou uma vez: o casco furado ainda está no raso. Na segunda, um canhão estourou. Na terceira, alguém virou um canhão para o lado da ilha, mirou o Elevador do Cobrador e disparou. Ninguém sabe quem foi. A bateria foi abandonada no mesmo dia: a mesa do carteado ficou posta, o paiol foi trancado com a pólvora dentro e o diário do artilheiro está aberto na contagem dos tiros. Alguém, depois, abriu um buraco nos fundos do paiol e levou dois barris.",
+  "nomes_vistas": {
+   "detalhe": "o canhão que estourou",
+   "virado": "o canhão virado para a ilha",
+   "telheiro": "o telheiro dos artilheiros",
+   "dentro": "o paiol, pelo rombo dos fundos"
+  },
+  "medidas": "forte de 68 x 54 studs a 13 de altura; 5 canhões; paiol de 17 x 12,5; mastro de 32",
+  "porta": "escadaria de 6 de largura; rombo nos fundos do paiol de 5 x 7,8 (a porta da frente está trancada)",
+  "interior": "paiol: barris em berço, as marcas dos dois que levaram e o rastro de pólvora; telheiro com carteado, diário e placar"
  }
 }

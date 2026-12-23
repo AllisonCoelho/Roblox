@@ -395,7 +395,7 @@ def acampamento(p, brilho, luzes):
     corda_pts(tb, [vg + Vector((2.6, -2.6, ZV + 8.4)), vg + Vector((2.6, -2.6, ZV + 10.4))], 0.05)
     pl = parede(vg + Vector((-3.6, -5.2, 6.4)), (-1, -0.6, 0), giro=-4)
     tabua(tb, (-3.0, 0, 0), (3.0, 0, 0), 2.6, 0.22, MAD_CL, m=pl, quebra=(0.4, 0.5), tiras=3)
-    letreiro(tb, "REDE DO CÉU", 0.66, (0.16, 0.12, 0.10), pl @ T((0, 0.45, 0.12)), esp=0.05)
+    letreiro(tb, "REDE DO CÉU", 0.54, (0.16, 0.12, 0.10), pl @ T((0, 0.45, 0.12)), esp=0.05)
     letreiro(tb, "OLHE PARA CIMA", 0.4, PANO_VERM, pl @ T((0, -0.55, 0.12)), esp=0.05)
     cilindro(tb, pl @ Vector((0, -6.4, -0.25)), pl @ Vector((0, 1.5, -0.25)), 0.26, 0.22, MAD_V, 7)
     superficie(tb, lambda u, v: vg + Vector((3.7 + u * 5.5, -3.4 + 0.5 * math.sin(u * 6), ZV + 9.6 - v * 2.4 - u * 0.5)), 7, 3, lambda u, v: OSSO if v > 0.35 and v < 0.7 else AZUL, esp=0.08, furo=lambda i, j: i == 6 and j != 1)
