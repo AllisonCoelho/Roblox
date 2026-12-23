@@ -50,12 +50,13 @@ Dar Play. Sem estruturas, o jogo cria sozinho uma jangada para nascer em (0, 14,
 
 ## 3. Importar as estruturas
 
-Arquivos em `piratas/assets/roblox/estruturas_gravura/`. Vale importar em duas levas:
+Arquivos em `piratas/assets/roblox/estruturas_gravura/`. Vale importar em três levas:
 
 | Leva | Arquivos | Por quê |
 |---|---|---|
 | **A** | `virado`, `popa`, `barraco`, `farol` | pequenas; mostram logo se escala, textura, contorno e interior funcionam |
 | **B** | `costelas`, `naufragio`, `acampamento`, `bateria`, `espinhaco`, `lagoa` | grandes (até 55 malhas cada); servem para medir peso |
+| **C** | `rei`, `palacio`, `aqueduto`, `capela`, `arvore` | lote 3 (até 67 malhas cada), ainda aguardando aprovação do dono: importar só se as levas A e B forem bem |
 
 1. Importador 3D do Studio (Import 3D). Dá para escolher vários arquivos de uma vez e aplicar os mesmos
    ajustes a todos.
@@ -76,6 +77,11 @@ Arquivos em `piratas/assets/roblox/estruturas_gravura/`. Vale importar em duas l
 | naufragio | 230 × 69 × 184 | 43 |
 | acampamento | 240 × 56 × 200 | 40 |
 | bateria | 194 × 59 × 168 | 55 |
+| rei | 184 × 119 × 168 | 40 |
+| palacio | 190 × 70 × 160 | 54 |
+| aqueduto | 214 × 73 × 154 | 52 |
+| capela | 146 × 56 × 142 | 67 |
+| arvore | 128 × 83 × 124 | 40 |
 
 4. Com o jogo **parado**, na barra de comandos:
 
@@ -84,7 +90,7 @@ require(game.ServerStorage.Ferramentas.Preparar).tudo()
 ```
 
 Ele junta as peças, corrige a escala, põe material, contorno, colisão, luzes e a tag `Gravura`, enfileira
-tudo a 40 studs de altura e escreve um relatório no Output. Pode rodar de novo depois da leva B. Se ele
+tudo a 40 studs de altura e escreve um relatório no Output. Pode rodar de novo depois de cada leva. Se ele
 avisar que faltou `CollisionFidelity`, selecionar as malhas `_Esboco` e as `_Pintado` de interior e chão
 e pôr **PreciseConvexDecomposition** em Properties.
 
@@ -113,6 +119,17 @@ Depois de mudar o código dos módulos, a barra de comandos pode guardar a vers�
 
 Metas para o item 10: 60 FPS no PC e 30 no celular. Se não der no celular, testar sem as malhas
 `_Contorno` (elas dobram os triângulos) e anotar a diferença.
+
+Na leva C, olhar também:
+
+| # | Pergunta | Onde |
+|---|---|---|
+| 11 | Dá para entrar na cabeça do rei pela porta do pescoço, e no palácio pela janela? | rei, palacio |
+| 12 | Os nomes nos potes, nas velas e as marcas de ano no pilar dão para ler? | arvore, capela, aqueduto |
+| 13 | As folhas da copa e a hera viraram mancha escura por causa do contorno? | arvore, capela |
+
+O aqueduto vem **sem a água que corre** (o fio que cai do céu, a calha e a roda): ela só existe no render e
+ainda vai virar efeito no jogo. Não é defeito da importação.
 
 ## 5. Devolver o resultado
 
