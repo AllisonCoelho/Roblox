@@ -78,6 +78,8 @@ def parede_predio(b, eixo, larg, fora_, vaos, cor=CREME, fiada=2.0, comp=(3.6, 5
                     l = s1 - s
                 c = V((s + l / 2, 0, z))
                 s += l
+                if s > s1 - 0.06:
+                    cubo(b, ((s0 + s1) / 2, 0, z), (s1 - s0 - 0.3, ESP * 0.7, fiada + 0.1), tom(cor, 0.5), mm)
                 p_ = mm @ c
                 cc = tom(CALCARIO, 1.0) if base else cor
                 pedra_t(b, c, (l - (0.16 if base else 0.07), ESP + (0.35 if base else 0), fiada - (0.16 if base else 0.05)), 0, velho(cc, p_, MAR, 0.3), mm, jit=0.05, var=0.09)

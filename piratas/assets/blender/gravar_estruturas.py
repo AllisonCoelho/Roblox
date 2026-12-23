@@ -24,6 +24,7 @@ import gravura_teste as gt  # noqa: E402  (zera sys.argv antes de importar gerar
 import estruturas_porto as ep  # noqa: E402
 import estruturas_marcos as em  # noqa: E402
 import estruturas_lote2 as l2  # noqa: E402
+import estruturas_lote3 as l3  # noqa: E402
 
 import bmesh  # noqa: E402
 import bpy  # noqa: E402
@@ -38,10 +39,13 @@ RES = 1024  # o Roblox reduz qualquer textura para no máximo 1024
 ESTRUTURAS = {c: (f, ("Casco", "Conves", "Interior", "Aderecos")) for c, _t, f in ep.CASAS}
 ESTRUTURAS.update({c: (f, None) for c, f in em.MARCOS})
 ESTRUTURAS.update({c: (f, None) for c, f in l2.LOTE2})
-SEM_GRAVURA = ("Vidros", "Agua", "Boneco", "PreviaFundo", "PreviaFumaca")
+ESTRUTURAS.update({c: (f, None) for c, f in l3.LOTE3})
+DETALHADAS = l2.NOMES + l3.NOMES  # texto e corda finos: contorno por ilha e texturas no cache (ficam embutidas no FBX)
+SEM_GRAVURA = ("Vidros", "Agua", "Boneco", "PreviaFundo", "PreviaFumaca", "PreviaAgua")
 SO_CHAO = ("Areia", "Terreno", "Fundo")  # chão de apresentação: só a pintura (no mapa quem manda é o terreno da ilha)
-SO_DENTRO = ("Interior",)  # peças que só aparecem por dentro: sem esboço (a revelação é de fora)
+SO_DENTRO = ("Interior", "Salao", "Lustre", "Trono", "Retratos")  # peças que só aparecem por dentro: sem esboço (a revelação é de fora)
 GROSSO = ("Rocha", "RochaAlta", "RochaLeste", "Agulha", "Rochedos", "RochedosFora", "Penhasco", "PenhascoNorte")  # malhas grandes: contorno mais grosso
+MEDIO = ("Manto", "Capa", "Bracos", "Cabeca", "Barba", "Coroa", "Cupula", "Alicerce", "Tronco", "Cabos", "Raizes", "Copa", "CopaMeio", "CopaAlta", "Folhagem", "FolhagemMata", "Fachada", "Pilares", "PilaresLeste", "Arcos", "Torre")
 
 
 def info_de(chave):
@@ -174,7 +178,7 @@ def gravar(chave, amostras, render):
     gt.AMOSTRAS = amostras
     c = bpy.context.scene
     # no lote 2 as texturas vão só dentro do FBX (são ~30 por marco; soltas, dobrariam o repositório)
-    pasta = os.path.join(AQUI, "cache_gravura", chave) if chave in l2.NOMES else os.path.join(SAIDA, chave)
+    pasta = os.path.join(AQUI, "cache_gravura", chave) if chave in DETALHADAS else os.path.join(SAIDA, chave)
     os.makedirs(pasta, exist_ok=True)
     malhas = [o for o in c.objects if o.type == "MESH" and not o.name.endswith(SEM_GRAVURA) and o.name != "Boneco"]
     exportar = []
@@ -211,7 +215,7 @@ def gravar(chave, amostras, render):
             c.collection.objects.link(e)
             e.hide_render = True  # na prévia aparece só a versão pintada
             grupo.append(e)
-        grupo.append(gt.contorno(obj, f"{base}_Contorno", 0.3 if peca in GROSSO else 0.1, por_ilha=chave in l2.NOMES))
+        grupo.append(gt.contorno(obj, f"{base}_Contorno", 0.3 if peca in GROSSO else 0.18 if peca in MEDIO and chave in l3.NOMES else 0.1, por_ilha=chave in DETALHADAS))
         exportar += grupo
     vidros = [o for o in c.objects if o.type == "MESH" and o.name.endswith("Vidros")]
     bpy.ops.object.select_all(action="DESELECT")

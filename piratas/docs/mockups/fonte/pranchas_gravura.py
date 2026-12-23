@@ -1,10 +1,11 @@
 """Pranchas da gravura: antes x depois de cada estrutura e as vistas do mapa gravado.
 
-Uso: python3 piratas/docs/mockups/fonte/pranchas_gravura.py
+Uso: python3 piratas/docs/mockups/fonte/pranchas_gravura.py [--so=rei,palacio]
 Saída: docs/mockups/gravura/prancha_<chave>.jpg, prancha_estruturas.jpg e prancha_mapa.jpg
 """
 import json
 import os
+import sys
 
 from PIL import Image, ImageDraw
 
@@ -17,7 +18,8 @@ ESTR = os.path.join(MOCK, "estruturas")
 AVISO = "render do Blender — não é print do Roblox"
 FICHAS = json.load(open(os.path.join(ESTR, "fichas.json")))
 LOTE2 = ["costelas", "naufragio", "acampamento", "bateria"]
-ORDEM = ["virado", "popa", "barraco", "farol", "espinhaco", "lagoa"] + LOTE2
+LOTE3 = ["rei", "palacio", "aqueduto", "capela", "arvore"]
+ORDEM = ["virado", "popa", "barraco", "farol", "espinhaco", "lagoa"] + LOTE2 + LOTE3
 
 
 def moldura(o, im, x, y, w, h, legenda=None):
@@ -40,7 +42,7 @@ def prancha(chave):
     titulo = FICHAS.get(chave, {}).get("titulo", chave)
     chaves = dict.fromkeys(("detalhe", *FICHAS.get(chave, {}).get("nomes_vistas", {}), "dentro"))
     vistas = [v for v in chaves if os.path.exists(os.path.join(GRAV, f"{chave}_{v}.jpg"))]
-    alt = 575 if chave in LOTE2 else 400
+    alt = 575 if chave in LOTE2 + LOTE3 else 400
     W, H = 2000, 170 + 600 + 70 + (len(vistas) + 1) // 2 * (alt + 65) + 15
     o = Image.new("RGB", (W, H), PAPEL)
     cabecalho(o, titulo, "antes (cor do Blender)  ×  depois (gravura Carta Náutica assada na textura)")
@@ -58,7 +60,7 @@ def prancha(chave):
 def prancha_estruturas():
     W, H = 2000, 170 + (len(ORDEM) + 1) // 2 * 560 + 40
     o = Image.new("RGB", (W, H), PAPEL)
-    cabecalho(o, "Estruturas com a gravura", "as 3 casas do Porto, os 3 marcos do lote 1 e os 4 do lote 2")
+    cabecalho(o, "Estruturas com a gravura", "as 3 casas do Porto, os 3 marcos do lote 1, os 4 do lote 2 e os 5 do lote 3")
     for i, chave in enumerate(ORDEM):
         x, y = 60 + (i % 2) * 960, 170 + (i // 2) * 560
         moldura(o, Image.open(os.path.join(GRAV, f"{chave}_frente.jpg")), x, y, 920, 480, FICHAS.get(chave, {}).get("titulo", chave))
@@ -90,7 +92,8 @@ def prancha_mapa():
 
 
 if __name__ == "__main__":
-    for c in ORDEM:
+    so = [a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--so=")]
+    for c in so[0] if so else ORDEM:
         prancha(c)
     prancha_estruturas()
     prancha_mapa()

@@ -54,6 +54,8 @@ def muro(b, p0, p1, alt, esp=2.0, cor=CALCARIO, fiada=1.5, comp=(2.4, 3.8), vaos
         for c, w, a, h, arco in vaos:
             if a - 0.05 <= z <= h:
                 q = w
+            elif arco == "ogiva" and h < z < h + w * 1.41:
+                q = max(0.0, math.sqrt(max(0.0, 2.25 * w * w - (z - h) ** 2)) - 0.5 * w)
             elif arco and h < z < h + w:
                 q = math.sqrt(max(0.0, w * w - (z - h) ** 2))
             else:
@@ -71,6 +73,7 @@ def muro(b, p0, p1, alt, esp=2.0, cor=CALCARIO, fiada=1.5, comp=(2.4, 3.8), vaos
         for s0, s1 in livres:
             s = s0
             primeira = f % 2
+            miolo = []  # massa escura atrás das juntas, para a pedra não deixar passar luz
             while s < s1 - 0.05:
                 w = rng.uniform(*comp) * (0.55 if primeira else 1)
                 primeira = 0
@@ -83,6 +86,12 @@ def muro(b, p0, p1, alt, esp=2.0, cor=CALCARIO, fiada=1.5, comp=(2.4, 3.8), vaos
                 c = p0 + d * sc + Z * z
                 pw = mm @ c
                 pedra_t(b, c, (w - 0.07, esp * rng.uniform(0.96, 1.03), fiada - 0.06), g, velho(cor, pw, mare, musgo), m, jit=jit)
+                if miolo and abs(miolo[-1][1] - (sc - w / 2)) < 0.02:
+                    miolo[-1][1] = sc + w / 2
+                else:
+                    miolo.append([sc - w / 2, sc + w / 2])
+            for a0, a1 in miolo:
+                cubo(b, p0 + d * ((a0 + a1) / 2) + Z * z, (a1 - a0 - 0.3, esp * 0.72, fiada + 0.1), tom(cor, 0.5), m, giro=g)
 
 
 def aduelas(b, m, r0, r1, esp, n=9, a0=0.0, a1=180.0, cor=CALCARIO, chave=1.12, falta=(), mare=None, sobe=1.0):
@@ -96,6 +105,15 @@ def aduelas(b, m, r0, r1, esp, n=9, a0=0.0, a1=180.0, cor=CALCARIO, chave=1.12, 
         vs = [(r * math.cos(a), y, r * sobe * math.sin(a)) for y in (-e, e) for r, a in ((r0, g0), (re, g0), (re, g1), (r0, g1))]
         pw = (m if m is not None else Matrix()) @ (sum((Vector(v) for v in vs), Vector()) / 8)
         adicionar(b, vs, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], velho(cor, pw, mare), m, var=0.08)
+
+
+def ogiva(b, m, w, larg, esp, n=5, cor=CALCARIO, falta=(), mare=None):
+    """Arco em ponta (dois arcos de raio 1,5 w) no plano XZ de `m`, sobre um vão de meia largura w."""
+    Rr = 1.5 * w
+    ate = math.degrees(math.acos((Rr - w) / Rr))
+    for s in (1, -1):
+        mm = m @ T((-s * (Rr - w), 0, 0)) @ (Matrix() if s > 0 else R(180, "Z"))
+        aduelas(b, mm, Rr, Rr + larg, esp, n, 0, ate, cor, 1.0, tuple(k for q, k in falta if q == s), mare)
 
 
 def coluna(b, m, alt, r=2.2, cor=MARMORE, capitel=True, base=True, quebra=0.0, mare=None, lados=16, tambor=5.0):
@@ -188,11 +206,12 @@ def ramo(p, passos, sobe=(0, 0, 1), lado=(1, 0, 0), passo=1.6, torto=0.8):
 def vela(b, brilho, c, alt=1.0, r=0.16, acesa=True, cor=CERA, m=None, luzes=None, escorre=True):
     """Vela com cera escorrida, pavio e chama."""
     mm = (m if m is not None else Matrix()) @ T(c)
+    nl = 11 if r > 0.3 else 7
     if escorre:
-        torno(b, [(r * 2.1, 0), (r * 1.6, 0.07), (r * 1.05, 0.16)], 7, tom(cor, 0.95), mm)
-    torno(b, [(r, 0), (r * 0.96, alt * 0.9), (r * 1.08, alt), (r * 0.4, alt * 0.97)], 7, cor, mm, var=0.03)
+        torno(b, [(r * 2.1, 0), (r * 1.6, 0.07), (r * 1.05, 0.16)], nl, tom(cor, 0.95), mm)
+    torno(b, [(r, 0), (r * 0.96, alt * 0.9), (r * 1.08, alt), (r * 0.4, alt * 0.97)], nl, cor, mm, var=0.03)
     if escorre:
-        for _ in range(2):
+        for _ in range(5 if r > 0.3 else 2):
             a = rng.uniform(0, math.tau)
             q = Vector((math.cos(a) * r, math.sin(a) * r, 0))
             varrer(b, [q + Z * alt, q * 1.12 + Z * alt * 0.7, q * 1.05 + Z * alt * rng.uniform(0.3, 0.55)], [(r * 0.5, r * 0.4), (r * 0.6, r * 0.5), (r * 0.3, r * 0.2)], tom(cor, 1.04), up=q, m=mm, perfil=QUAD)
@@ -252,3 +271,57 @@ def lajes(b, x0, x1, y0, y1, h, cor=CALCARIO, passo=(3.0, 4.6), lado=3.4, dentro
             c.z = h(c.x, c.y) + rng.uniform(-afunda, afunda * 0.4)
             pedra_t(b, c, (w - 0.14, l - 0.14, 0.9), rng.uniform(-1.5, 1.5), velho(cor, c, mare, 0.4), None, jit=0.08)
         y += l
+
+
+def velinha(b, brilho, c, alt=0.8, r=0.13, acesa=True, cor=CERA, m=None):
+    """Vela barata (cerca de 40 triângulos), para fazer às centenas."""
+    mm = (m if m is not None else Matrix()) @ T(c)
+    torno(b, [(r * 1.5, 0), (r, 0.12), (r * 0.95, alt), (0.01, alt * 0.97)], 5, tom(cor, rng.uniform(0.9, 1.05)), mm, var=0.03)
+    if acesa:
+        torno(brilho, [(0.02, alt + 0.04), (r * 0.66, alt + 0.2), (0.01, alt + 0.52)], 4, CHAMA, mm, var=0)
+
+
+def tronco(b, pts, raios, cor, n=10, nos=0.12, giro=0.0, torce=0.0, m=None):
+    """Tronco ou raiz por anéis, com nervuras que torcem ao longo do caminho."""
+    pts = [Vector(q) for q in pts]
+    aneis = []
+    u = None
+    for i, q in enumerate(pts):
+        t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        if u is None:
+            u = (X_ if abs(t.x) < 0.8 else Y_)
+        u = (u - t * u.dot(t)).normalized()
+        w = t.cross(u)
+        r = raios[i] if isinstance(raios, (list, tuple)) else raios
+        an = []
+        for k in range(n):
+            a = k / n * math.tau + giro + torce * i
+            rr = r * (1 + nos * (1 if k % 2 else -1) + rng.uniform(-nos, nos) * 0.5)
+            an.append(q + (u * math.cos(a) + w * math.sin(a)) * rr)
+        aneis.append(an)
+    secoes(b, aneis, cor, m, var=0.10, topo=0.18)
+
+
+def copa(b, c, r, cor, folhas=46, achata=0.72, tam=1.7, sub=2):
+    """Bola de folhagem: massa facetada com folhas soltas na superfície."""
+    c = Vector(c)
+    rochedo(b, c, (r, r * rng.uniform(0.85, 1.0), r * achata), cor, sub=sub, planos=0, achata_base=False)
+    for _ in range(folhas):
+        d = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0.25, 1))).normalized()
+        folhinha(b, c + Vector((d.x * r, d.y * r, d.z * r * achata)) * rng.uniform(0.92, 1.04), d, tam * rng.uniform(0.7, 1.3), tom(cor, 1.14), rng.uniform(0, 360))
+
+
+def cogumelo(b, c, esc=1.0, cor=(0.78, 0.34, 0.24)):
+    m = T(c) @ E(esc)
+    torno(b, [(0.16, 0), (0.12, 0.3), (0.13, 0.6)], 6, OSSO, m)
+    torno(b, [(0.16, 0.5), (0.5, 0.56), (0.42, 0.82), (0.18, 0.98), (0.01, 1.0)], 8, cor, m)
+
+
+def samambaia(b, c, tam=2.4, n=8, cor=(0.30, 0.46, 0.22)):
+    c = Vector(c)
+    for k in range(n):
+        a = k / n * math.tau + rng.uniform(-0.3, 0.3)
+        d = Vector((math.cos(a), math.sin(a), 0))
+        t = tam * rng.uniform(0.7, 1.15)
+        varrer(b, [c, c + d * t * 0.4 + Z * t * 0.55, c + d * t * 0.8 + Z * t * 0.6, c + d * t * 1.1 + Z * t * 0.3], [(0.12, 0.05), (t * 0.26, 0.05), (t * 0.2, 0.05), (0.03, 0.03)],
+               tom(cor, rng.uniform(0.8, 1.2)), up=Z, perfil=QUAD)
